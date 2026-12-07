@@ -5,3 +5,4 @@ pdf2docx
 pymupdf
 google-genai
 python-docx
+pypdf

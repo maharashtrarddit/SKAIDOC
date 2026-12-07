@@ -5,7 +5,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from converter import process_pdf_to_word
-from splitter import router as split_router
+from split import router as split_router
 
 app = FastAPI(title="SKAIDOC - AI PDF to Word Converter")
 

@@ -35,6 +35,14 @@ def cleanup_files(*file_paths: str):
 def serve_home():
     return FileResponse("index.html")
 
+@app.get("/logo.jpg")
+def serve_logo():
+    return FileResponse("logo.jpg", media_type="image/jpeg")
+
+@app.get("/favicon.png")
+def serve_favicon():
+    return FileResponse("favicon.png", media_type="image/png")
+
 @app.post("/convert")
 async def convert_pdf(
     background_tasks: BackgroundTasks, file: UploadFile = File(...)

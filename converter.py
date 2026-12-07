@@ -54,7 +54,7 @@ def convert_with_gemini_ai(pdf_path: str, docx_path: str):
         pix = page.get_pixmap(dpi=150)
         img_bytes = pix.tobytes("png")
 
-        response = None
+         response = None
         for model_name in ["gemini-2.5-flash", "gemini-2.0-flash"]:
             try:
                 response = client.models.generate_content(
@@ -71,6 +71,7 @@ def convert_with_gemini_ai(pdf_path: str, docx_path: str):
 
         if not response or not response.text:
             raise RuntimeError("AI extraction failed on both Gemini models.")
+
 
         extracted_text = response.text
 

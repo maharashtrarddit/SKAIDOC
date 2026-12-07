@@ -68,6 +68,13 @@ nav a[aria-current]{border-bottom-color:var(--sky)}
 .ic:focus-visible{outline:3px solid #0b5f8f;outline-offset:2px}
 .addmore{margin:6px 0 0;display:none}
 .addmore.show{display:block}
+.opts{display:none;max-width:460px;margin:22px auto 0;text-align:left}
+.opts.show{display:block}
+.opts label{display:block;font-weight:700;font-size:14px;margin-bottom:14px}
+.opts [hidden]{display:none}
+.opts select,.opts input{display:block;width:100%;margin-top:6px;font:inherit;font-weight:500;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.opts select:focus-visible,.opts input:focus-visible{outline:3px solid #0b5f8f;outline-offset:2px}
+.opts small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 @media (max-width:640px){header{padding:0 16px;gap:16px}nav{display:none}.btn{padding:18px 34px;font-size:19px}}
 </style>
@@ -78,7 +85,7 @@ nav a[aria-current]{border-bottom-color:var(--sky)}
   <nav>
     <a href="#word" id="t-word">PDF to Word</a>
     <a href="#merge" id="t-merge">Merge PDF</a>
-    <a href="#Split" id="t-merge">Split PDFF</a>
+    <a href="#split" id="t-split">Split PDF</a>
   </nav>
 </header>
 
@@ -139,10 +146,53 @@ nav a[aria-current]{border-bottom-color:var(--sky)}
       <span>Scanned PDFs keep their quality</span>
     </div>
   </section>
+  <section class="panel" id="p-split" hidden>
+    <div class="drop" id="sdrop">
+      <div id="spick">
+        <button class="btn" id="schoose" type="button">Select PDF file</button>
+        <p class="hint">or drop PDF here</p>
+      </div>
+      <div class="file" id="sfile">
+        <div class="badge">PDF</div>
+        <div>
+          <div class="fname" id="sfname"></div>
+          <div class="fsize" id="sfsize"></div>
+        </div>
+        <button class="link" id="sremove" type="button">Remove</button>
+      </div>
+      <div class="opts" id="sopts">
+        <label>Split mode
+          <select id="smode">
+            <option value="ranges">Custom ranges: each range as its own PDF</option>
+            <option value="every">Every N pages</option>
+            <option value="extract">Extract selected pages into one PDF</option>
+          </select>
+        </label>
+        <label id="srange-wrap">Pages
+          <input id="srange" type="text" placeholder="e.g. 1-3, 4-6, 9">
+          <small>Use commas between ranges. "8-" means page 8 to the end.</small>
+        </label>
+        <label id="sn-wrap" hidden>Pages per file
+          <input id="sn" type="number" min="1" value="1">
+        </label>
+      </div>
+      <div class="actions" id="sactions">
+        <button class="btn" id="ssplit" type="button">Split PDF</button>
+      </div>
+      <div class="bar" id="sbar" aria-hidden="true"><i></i></div>
+      <div class="status" id="sstatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="points">
+      <span>Split by range or every N pages</span>
+      <span>Several files download as one ZIP</span>
+      <span>Up to 50 MB</span>
+    </div>
+  </section>
   </div>
 
   <input type="file" id="input" accept="application/pdf,.pdf" hidden>
   <input type="file" id="minput" accept="application/pdf,.pdf" multiple hidden>
+  <input type="file" id="sinput" accept="application/pdf,.pdf" hidden>
 </main>
 
 <footer>© 2026 SKAIDOC • Files are automatically deleted after conversion</footer>
@@ -153,6 +203,7 @@ const API_URL = "/convert";   // your FastAPI upload endpoint
 const FIELD   = "file";       // name of the upload field it expects
 const MERGE_URL = "/merge";   // merge endpoint (merger.py)
 const MERGE_FIELD = "files";  // must stay "files"
+const SPLIT_URL = "/split";   // split endpoint (splitter.py)
 // -----------------------------------------------------------------------------
 
 const $ = id => document.getElementById(id);
@@ -232,20 +283,22 @@ $("convert").onclick = async () => {
 // ---------------- Tabs ----------------
 const TEXT = {
   word:  ["PDF to WORD Converter", "Convert standard and scanned PDFs into editable Word documents using AI.", "Works with <b>Marathi, Hindi and English</b>."],
-  merge: ["Merge PDF files", "Combine PDFs into one document, in the order you want.", "Use the arrows to change the order."]
+  merge: ["Merge PDF files", "Combine PDFs into one document, in the order you want.", "Use the arrows to change the order."],
+  split: ["Split PDF file", "Separate one PDF into several files, or pull out just the pages you need.", "Choose page ranges or split every N pages."]
 };
 function showTab() {
-  const m = location.hash === "#merge" ? "merge" : "word";
+  const m = ["#merge", "#split"].includes(location.hash) ? location.hash.slice(1) : "word";
   $("p-word").hidden = m !== "word";
   $("p-merge").hidden = m !== "merge";
+  $("p-split").hidden = m !== "split";
   $("h1").textContent = TEXT[m][0];
   $("sub").textContent = TEXT[m][1];
   $("small").innerHTML = TEXT[m][2];
-  ["word","merge"].forEach(k => {
+  ["word","merge","split"].forEach(k => {
     const a = $("t-" + k);
     if (k === m) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  document.title = (m === "merge" ? "Merge PDF" : "PDF to Word") + " – SKAIDOC";
+  document.title = ({word: "PDF to Word", merge: "Merge PDF", split: "Split PDF"})[m] + " – SKAIDOC";
 }
 window.addEventListener("hashchange", showTab);
 showTab();
@@ -327,6 +380,88 @@ $("mmerge").onclick = async () => {
   } finally {
     btn.disabled = mfiles.length < 2; btn.textContent = "Merge PDF";
     $("mbar").classList.remove("on");
+  }
+};
+
+// ---------------- Split ----------------
+const sinput = $("sinput"), sdrop = $("sdrop");
+let sfile = null;
+const sStatus = (msg, err) => { $("sstatus").className = "status" + (err ? " err" : ""); $("sstatus").textContent = msg || ""; };
+
+function sRemoveDownload() { const d = $("sdl"); if (d) d.remove(); $("ssplit").style.display = ""; }
+
+function setSplitFile(f) {
+  if (!f) return;
+  if (f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) { sStatus("Please choose a PDF file.", true); return; }
+  sfile = f;
+  $("sfname").textContent = f.name;
+  $("sfsize").textContent = fmt(f.size);
+  $("spick").style.display = "none";
+  $("sfile").classList.add("show");
+  $("sopts").classList.add("show");
+  $("sactions").classList.add("show");
+  sRemoveDownload(); sStatus("");
+}
+function resetSplit() {
+  sfile = null; sinput.value = "";
+  $("spick").style.display = "";
+  $("sfile").classList.remove("show");
+  $("sopts").classList.remove("show");
+  $("sactions").classList.remove("show");
+  sRemoveDownload(); sStatus("");
+}
+function updateSplitMode() {
+  const every = $("smode").value === "every";
+  $("srange-wrap").hidden = every;
+  $("sn-wrap").hidden = !every;
+  sRemoveDownload();
+}
+$("smode").onchange = updateSplitMode;
+$("srange").oninput = $("sn").oninput = sRemoveDownload;
+$("schoose").onclick = () => sinput.click();
+sinput.onchange = () => setSplitFile(sinput.files[0]);
+$("sremove").onclick = resetSplit;
+["dragenter","dragover"].forEach(e => sdrop.addEventListener(e, ev => { ev.preventDefault(); sdrop.classList.add("over"); }));
+["dragleave","drop"].forEach(e => sdrop.addEventListener(e, ev => { ev.preventDefault(); sdrop.classList.remove("over"); }));
+sdrop.addEventListener("drop", ev => setSplitFile(ev.dataTransfer.files[0]));
+
+$("ssplit").onclick = async () => {
+  if (!sfile) return;
+  const mode = $("smode").value;
+  if (mode !== "every" && !$("srange").value.trim()) { sStatus("Enter the pages to split, e.g. 1-3, 5.", true); return; }
+  const btn = $("ssplit");
+  btn.disabled = true; btn.textContent = "Splitting…";
+  $("sbar").classList.add("on"); sStatus("Splitting your PDF…");
+  try {
+    const fd = new FormData();
+    fd.append("file", sfile);
+    fd.append("mode", mode);
+    fd.append("ranges", $("srange").value);
+    fd.append("every", $("sn").value || "1");
+    const res = await fetch(SPLIT_URL, { method: "POST", body: fd });
+    if (!res.ok) {
+      let msg = "Split failed.";
+      try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j); }
+      catch (_) { msg = "Server error (" + res.status + ")."; }
+      throw new Error(msg);
+    }
+    const count = +res.headers.get("X-Output-Count") || 1;
+    const isZip = (res.headers.get("Content-Type") || "").includes("zip");
+    const base = sfile.name.replace(/\.pdf$/i, "");
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.id = "sdl"; a.className = "btn"; a.href = url;
+    a.download = isZip ? base + "_split.zip" : base + (mode === "extract" ? "_extracted.pdf" : "_split.pdf");
+    a.textContent = isZip ? "Download ZIP" : "Download PDF";
+    btn.style.display = "none";
+    $("sactions").appendChild(a);
+    sStatus("Done. " + count + (count === 1 ? " file is" : " files are") + " ready.");
+    a.click();
+  } catch (e) {
+    sStatus("Error: " + e.message, true);
+  } finally {
+    btn.disabled = false; btn.textContent = "Split PDF";
+    $("sbar").classList.remove("on");
   }
 };
 </script>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKAIDOC - AI PDF to Word Converter</title>
+    <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col justify-between font-sans">
+
+    <!-- Navbar -->
+    <header class="bg-white shadow-sm py-4 px-6 flex justify-between items-center">
+        <div class="text-2xl font-extrabold text-red-600 tracking-tight">SKAI<span class="text-gray-900">DOC</span></div>
+        <span class="text-xs font-semibold bg-red-100 text-red-700 px-3 py-1 rounded-full">AI Powered OCR</span>
+    </header>
+
+    <!-- Main Section -->
+    <main class="max-w-2xl mx-auto text-center px-4 my-auto py-12">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">PDF to WORD Converter</h1>
+        <p class="text-lg text-gray-600 mb-8">Convert standard & scanned PDFs into editable Word documents accurately using AI.</p>
+
+        <!-- Upload Box -->
+        <div id="drop-zone" class="bg-white border-2 border-dashed border-red-400 rounded-2xl p-10 shadow-md hover:border-red-600 transition cursor-pointer">
+            <input type="file" id="file-input" accept=".pdf" class="hidden" />
+            
+            <button onclick="document.getElementById('file-input').click()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xl px-8 py-4 rounded-xl shadow-lg transition transform hover:scale-105">
+                Select PDF file
+            </button>
+            <p class="text-sm text-gray-400 mt-4">or drop PDF here</p>
+            <p id="file-name" class="text-md font-semibold text-gray-700 mt-4 hidden"></p>
+        </div>
+
+        <!-- Convert Button & Status -->
+        <div id="action-area" class="mt-6 hidden">
+            <button id="convert-btn" onclick="uploadAndConvert()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg px-8 py-3 rounded-xl shadow transition">
+                Convert to WORD
+            </button>
+        </div>
+
+        <div id="status-box" class="mt-6 hidden">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-red-600 border-t-transparent"></div>
+            <p id="status-text" class="text-gray-700 font-medium mt-2">Converting your PDF with AI... Please wait.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-sm text-gray-400 py-4">
+        © 2026 SKAIDOC • Files are automatically deleted after conversion
+    </footer>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const dropZone = document.getElementById('drop-zone');
+        const fileNameDisplay = document.getElementById('file-name');
+        const actionArea = document.getElementById('action-area');
+        const statusBox = document.getElementById('status-box');
+        const statusText = document.getElementById('status-text');
+        const convertBtn = document.getElementById('convert-btn');
+        let selectedFile = null;
+
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('bg-red-50'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('bg-red-50'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('bg-red-50');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
+                alert('Please select a valid PDF file.');
+                return;
+            }
+            selectedFile = file;
+            fileNameDisplay.textContent = "Selected: " + file.name;
+            fileNameDisplay.classList.remove('hidden');
+            actionArea.classList.remove('hidden');
+        }
+
+        async function uploadAndConvert() {
+            if (!selectedFile) return;
+
+            actionArea.classList.add('hidden');
+            statusBox.classList.remove('hidden');
+            statusText.textContent = "Converting your PDF with AI... Please wait.";
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/convert', { method: 'POST', body: formData });
+                if (!response.ok) throw new Error('Conversion failed');
+
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = selectedFile.name.replace(/\.pdf$/i, '') + '.docx';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+
+                statusBox.classList.add('hidden');
+                actionArea.classList.remove('hidden');
+                convertBtn.textContent = "Convert Another PDF";
+            } catch (err) {
+                statusBox.classList.add('hidden');
+                actionArea.classList.remove('hidden');
+                alert('Error converting file. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>

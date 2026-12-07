@@ -91,7 +91,11 @@
 
             try {
                 const response = await fetch('/convert', { method: 'POST', body: formData });
-                if (!response.ok) throw new Error('Conversion failed');
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(text || 'Status ' + response.status);
+                }
+
 
                 const blob = await response.blob();
                 const downloadUrl = window.URL.createObjectURL(blob);
@@ -105,10 +109,10 @@
                 statusBox.classList.add('hidden');
                 actionArea.classList.remove('hidden');
                 convertBtn.textContent = "Convert Another PDF";
-            } catch (err) {
+               } catch (err) {
                 statusBox.classList.add('hidden');
                 actionArea.classList.remove('hidden');
-                alert('Error converting file. Please try again.');
+                alert('खरा एरर: ' + err.message);
             }
         }
     </script>

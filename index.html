@@ -53,6 +53,21 @@ h1{font-size:clamp(30px,5vw,44px);font-weight:800;margin:0 0 14px;letter-spacing
 .points{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:34px auto 0;max-width:640px;font-size:14px;color:var(--muted)}
 .points span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px}
 footer{padding:22px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:#fff}
+
+nav a{padding:22px 0;border-bottom:3px solid transparent}
+nav a[aria-current]{border-bottom-color:var(--sky)}
+.panel[hidden]{display:none}
+.list{list-style:none;margin:0 auto;padding:0;max-width:520px;text-align:left;display:none}
+.list.show{display:block}
+.list li{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.list .badge{width:34px;height:42px;font-size:11px}
+.list .fname{flex:1;font-size:14px}
+.ic{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--sky-dark);font-size:16px;font-weight:700;cursor:pointer}
+.ic:hover:not([disabled]){background:var(--sky-soft)}
+.ic[disabled]{opacity:.35;cursor:default}
+.ic:focus-visible{outline:3px solid #0b5f8f;outline-offset:2px}
+.addmore{margin:6px 0 0;display:none}
+.addmore.show{display:block}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 @media (max-width:640px){header{padding:0 16px;gap:16px}nav{display:none}.btn{padding:18px 34px;font-size:19px}}
 </style>
@@ -61,16 +76,18 @@ footer{padding:22px;text-align:center;color:var(--muted);font-size:13px;border-t
 <header>
   <a class="logo" href="/">SKAI<b>DOC</b></a>
   <nav>
-    <a href="/" aria-current="page">PDF to Word</a>
+    <a href="#word" id="t-word">PDF to Word</a>
+    <a href="#merge" id="t-merge">Merge PDF</a>
   </nav>
 </header>
 
 <main>
-  <h1>PDF to WORD Converter</h1>
-  <p class="sub">Convert standard and scanned PDFs into editable Word documents using AI.
-    <small>Works with <b>Marathi, Hindi and English</b>.</small></p>
+  <h1 id="h1">PDF to WORD Converter</h1>
+  <p class="sub"><span id="sub">Convert standard and scanned PDFs into editable Word documents using AI.</span>
+    <small id="small">Works with <b>Marathi, Hindi and English</b>.</small></p>
 
   <div class="stage">
+  <section class="panel" id="p-word">
     <div class="drop" id="drop">
       <div id="pick">
         <button class="btn" id="choose" type="button">Select PDF file</button>
@@ -99,9 +116,32 @@ footer{padding:22px;text-align:center;color:var(--muted);font-size:13px;border-t
       <span>Marathi and Hindi text kept as Unicode</span>
       <span>Tables become Word tables</span>
     </div>
+  </section>
+
+  <section class="panel" id="p-merge" hidden>
+    <div class="drop" id="mdrop">
+      <div id="mpick">
+        <button class="btn" id="mchoose" type="button">Select PDF files</button>
+        <p class="hint">or drop PDFs here. Select 2 or more files.</p>
+      </div>
+      <ul class="list" id="mlist"></ul>
+      <p class="addmore" id="madd"><button class="link" id="maddbtn" type="button">Add more files</button></p>
+      <div class="actions" id="mactions">
+        <button class="btn" id="mmerge" type="button">Merge PDF</button>
+      </div>
+      <div class="bar" id="mbar" aria-hidden="true"><i></i></div>
+      <div class="status" id="mstatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="points">
+      <span>Merge in the order you choose</span>
+      <span>Up to 20 files, 50 MB each</span>
+      <span>Scanned PDFs keep their quality</span>
+    </div>
+  </section>
   </div>
 
   <input type="file" id="input" accept="application/pdf,.pdf" hidden>
+  <input type="file" id="minput" accept="application/pdf,.pdf" multiple hidden>
 </main>
 
 <footer>© 2026 SKAIDOC • Files are automatically deleted after conversion</footer>
@@ -110,6 +150,8 @@ footer{padding:22px;text-align:center;color:var(--muted);font-size:13px;border-t
 // ---- Connect to your backend: change these two lines if your API differs ----
 const API_URL = "/convert";   // your FastAPI upload endpoint
 const FIELD   = "file";       // name of the upload field it expects
+const MERGE_URL = "/merge";   // merge endpoint (merger.py)
+const MERGE_FIELD = "files";  // must stay "files"
 // -----------------------------------------------------------------------------
 
 const $ = id => document.getElementById(id);
@@ -183,6 +225,107 @@ $("convert").onclick = async () => {
   } finally {
     btn.disabled = false; btn.textContent = "Convert to WORD";
     bar.classList.remove("on");
+  }
+};
+
+// ---------------- Tabs ----------------
+const TEXT = {
+  word:  ["PDF to WORD Converter", "Convert standard and scanned PDFs into editable Word documents using AI.", "Works with <b>Marathi, Hindi and English</b>."],
+  merge: ["Merge PDF files", "Combine PDFs into one document, in the order you want.", "Use the arrows to change the order."]
+};
+function showTab() {
+  const m = location.hash === "#merge" ? "merge" : "word";
+  $("p-word").hidden = m !== "word";
+  $("p-merge").hidden = m !== "merge";
+  $("h1").textContent = TEXT[m][0];
+  $("sub").textContent = TEXT[m][1];
+  $("small").innerHTML = TEXT[m][2];
+  ["word","merge"].forEach(k => {
+    const a = $("t-" + k);
+    if (k === m) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.title = (m === "merge" ? "Merge PDF" : "PDF to Word") + " – SKAIDOC";
+}
+window.addEventListener("hashchange", showTab);
+showTab();
+
+// ---------------- Merge ----------------
+const minput = $("minput"), mdrop = $("mdrop"), mlist = $("mlist");
+let mfiles = [];
+const mStatus = (msg, err) => { $("mstatus").className = "status" + (err ? " err" : ""); $("mstatus").textContent = msg || ""; };
+
+function addFiles(list) {
+  const bad = [];
+  for (const f of list) {
+    if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) mfiles.push(f); else bad.push(f.name);
+  }
+  mStatus(bad.length ? "Skipped (not PDF): " + bad.join(", ") : "", !!bad.length);
+  renderMerge();
+}
+function removeDownload() { const d = $("mdl"); if (d) d.remove(); $("mmerge").style.display = ""; }
+
+function renderMerge() {
+  removeDownload();
+  mlist.innerHTML = "";
+  mfiles.forEach((f, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = '<div class="badge">PDF</div><div class="fname"></div>';
+    const name = li.querySelector(".fname");
+    name.textContent = f.name;
+    const sz = document.createElement("div"); sz.className = "fsize"; sz.textContent = fmt(f.size); name.appendChild(sz);
+    [["↑", "Move up", () => move(i, -1), i === 0], ["↓", "Move down", () => move(i, 1), i === mfiles.length - 1],
+     ["✕", "Remove " + f.name, () => { mfiles.splice(i, 1); renderMerge(); }, false]].forEach(([t, label, fn, dis]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ic"; b.textContent = t; b.setAttribute("aria-label", label); b.disabled = dis; b.onclick = fn;
+      li.appendChild(b);
+    });
+    mlist.appendChild(li);
+  });
+  const has = mfiles.length > 0;
+  $("mpick").style.display = has ? "none" : "";
+  mlist.classList.toggle("show", has);
+  $("madd").classList.toggle("show", has);
+  $("mactions").classList.toggle("show", has);
+  $("mmerge").disabled = mfiles.length < 2;
+  if (has && mfiles.length < 2) mStatus("Add at least one more PDF to merge.");
+  else if (!statusIsError()) mStatus("");
+}
+const statusIsError = () => $("mstatus").classList.contains("err");
+function move(i, d) { const j = i + d; if (j < 0 || j >= mfiles.length) return; [mfiles[i], mfiles[j]] = [mfiles[j], mfiles[i]]; renderMerge(); }
+
+$("mchoose").onclick = $("maddbtn").onclick = () => minput.click();
+minput.onchange = () => { addFiles([...minput.files]); minput.value = ""; };
+["dragenter","dragover"].forEach(e => mdrop.addEventListener(e, ev => { ev.preventDefault(); mdrop.classList.add("over"); }));
+["dragleave","drop"].forEach(e => mdrop.addEventListener(e, ev => { ev.preventDefault(); mdrop.classList.remove("over"); }));
+mdrop.addEventListener("drop", ev => addFiles([...ev.dataTransfer.files]));
+
+$("mmerge").onclick = async () => {
+  if (mfiles.length < 2) return;
+  const btn = $("mmerge");
+  btn.disabled = true; btn.textContent = "Merging…";
+  $("mbar").classList.add("on"); mStatus("Merging your PDFs…");
+  try {
+    const fd = new FormData();
+    mfiles.forEach(f => fd.append(MERGE_FIELD, f));
+    const res = await fetch(MERGE_URL, { method: "POST", body: fd });
+    if (!res.ok) {
+      let msg = "Merge failed.";
+      try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j); }
+      catch (_) { msg = "Server error (" + res.status + ")."; }
+      throw new Error(msg);
+    }
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.id = "mdl"; a.className = "btn"; a.href = url; a.download = "merged.pdf"; a.textContent = "Download merged PDF";
+    btn.style.display = "none";
+    $("mactions").appendChild(a);
+    mStatus("Done. Your merged PDF is ready.");
+    a.click();
+  } catch (e) {
+    mStatus("Error: " + e.message, true);
+  } finally {
+    btn.disabled = mfiles.length < 2; btn.textContent = "Merge PDF";
+    $("mbar").classList.remove("on");
   }
 };
 </script>

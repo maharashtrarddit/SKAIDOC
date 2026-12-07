@@ -10,10 +10,8 @@ client = genai.Client()
 
 def has_devanagari_or_broken_font(text: str) -> bool:
     """Checks if text contains Marathi/Hindi (Devanagari) or garbled legacy font characters."""
-    # Check for Devanagari Unicode range (\u0900-\u097F)
     if re.search(r"[\u0900-\u097F]", text):
         return True
-    # Check for replacement characters indicating broken font encoding
     if "\ufffd" in text:
         return True
     return False
@@ -26,7 +24,6 @@ def is_clean_english_digital_pdf(pdf_path: str) -> bool:
         total_text += page.get_text().strip()
     doc.close()
 
-    # If very little text (scanned image) OR contains Marathi/Hindi/broken fonts -> use Gemini AI
     if len(total_text) <= 50 or has_devanagari_or_broken_font(total_text):
         return False
     return True
@@ -53,18 +50,29 @@ def convert_with_gemini_ai(pdf_path: str, docx_path: str):
 
     for page_num in range(len(pdf_doc)):
         page = pdf_doc[page_num]
-        pix = page.get_pixmap(dpi=200)
+        # Changed dpi=200 to dpi=150 to prevent Render memory crashes
+        pix = page.get_pixmap(dpi=150)
         img_bytes = pix.tobytes("png")
 
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=[
-                types.Part.from_bytes(data=img_bytes, mime_type="image/png"),
-                prompt,
-            ],
-        )
+        response = None
+        for model_name in ["gemini-2.5-flash", "gemini-2.0-flash"]:
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=[
+                        types.Part.from_bytes(data=img_bytes, mime_type="image/png"),
+                        prompt,
+                    ],
+                )
+                if response and response.text:
+                    break
+            except Exception as model_err:
+                print(f"Model {model_name} failed: {model_err}")
 
-        extracted_text = response.text or ""
+        if not response or not response.text:
+            raise RuntimeError("AI extraction failed on both Gemini models.")
+
+        extracted_text = response.text
 
         for line in extracted_text.splitlines():
             clean_line = line.strip()
@@ -88,10 +96,15 @@ def convert_with_gemini_ai(pdf_path: str, docx_path: str):
     word_doc.save(docx_path)
 
 def process_pdf_to_word(pdf_path: str, docx_path: str) -> str:
-    """Routes clean English PDFs to fast converter and Marathi/Hindi/Scanned PDFs to Gemini AI."""
+    """Tries standard conversion first, automatically falls back to Gemini AI if pdf2docx crashes."""
     if is_clean_english_digital_pdf(pdf_path):
-        convert_digital_pdf(pdf_path, docx_path)
-        return "standard"
+        try:
+            convert_digital_pdf(pdf_path, docx_path)
+            return "standard"
+        except Exception as e:
+            print(f"pdf2docx failed ({e}), falling back to Gemini AI...")
+            convert_with_gemini_ai(pdf_path, docx_path)
+            return "ai_fallback"
     else:
         convert_with_gemini_ai(pdf_path, docx_path)
         return "ai_ocr"

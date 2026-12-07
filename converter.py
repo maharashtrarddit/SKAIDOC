@@ -13,10 +13,10 @@ from docx.shared import Pt
 
 # Models are tried in order. Override on Render with an env var, e.g.
 #   GEMINI_MODELS=gemini-2.5-flash,gemini-2.5-flash-lite
-# Check which names your key can use with: [m.name for m in client.models.list()]
+# If every listed model returns 404, the code auto-discovers a working Flash model.
 MODELS = [
     m.strip()
-    for m in os.environ.get("GEMINI_MODELS", "gemini-2.5-flash,gemini-2.5-flash-lite").split(",")
+    for m in os.environ.get("GEMINI_MODELS", "gemini-3.5-flash-lite,gemini-3.5-flash").split(",")
     if m.strip()
 ]
 
@@ -133,39 +133,89 @@ def convert_digital_pdf(pdf_path: str, docx_path: str):
 # Gemini extraction
 # ---------------------------------------------------------------------------
 
-def extract_page_text(img_bytes: bytes) -> str:
-    """Send one page image to Gemini. Tries each model, retries on rate limits,
-    and raises an error that contains the REAL reasons if everything fails."""
+_discovered_models = None
+
+
+def discover_models():
+    """Ask the API which Flash models this key can call (used only if the configured ones 404)."""
+    global _discovered_models
+    if _discovered_models is None:
+        found = []
+        try:
+            for m in get_client().models.list():
+                name = (m.name or "").replace("models/", "")
+                actions = getattr(m, "supported_actions", None) or []
+                if "flash" in name and "generateContent" in actions:
+                    if not any(x in name for x in ("image", "tts", "live", "audio", "preview-")):
+                        found.append(name)
+        except Exception as e:
+            print(f"Model discovery failed: {e}")
+        # prefer newest-looking names and lite variants first (cheapest/fastest for OCR)
+        _discovered_models = sorted(found, reverse=True)
+        print(f"Discovered models: {_discovered_models}")
+    return _discovered_models
+
+
+def _try_model(model_name: str, img_bytes: bytes, errors: list):
     from google.genai import types
 
     client = get_client()
-    errors = []
+    for attempt in range(MAX_RETRIES):
+        try:
+            resp = client.models.generate_content(
+                model=model_name,
+                contents=[
+                    types.Part.from_bytes(data=img_bytes, mime_type="image/png"),
+                    PROMPT,
+                ],
+            )
+            if resp.text:
+                return resp.text
+            errors.append(f"{model_name}: empty response (blocked or no text)")
+            return None
+        except Exception as e:
+            msg = str(e)
+            errors.append(f"{model_name} (try {attempt + 1}): {msg[:200]}")
+            print(f"Model {model_name} failed (try {attempt + 1}): {msg}")
+            retryable = any(
+                k in msg for k in ("429", "500", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE")
+            )
+            if retryable and attempt < MAX_RETRIES - 1:
+                time.sleep(2 ** (attempt + 1))  # 2s, 4s
+                continue
+            return None
+    return None
 
-    for model_name in MODELS:
-        for attempt in range(MAX_RETRIES):
-            try:
-                resp = client.models.generate_content(
-                    model=model_name,
-                    contents=[
-                        types.Part.from_bytes(data=img_bytes, mime_type="image/png"),
-                        PROMPT,
-                    ],
-                )
-                if resp.text:
-                    return resp.text
-                errors.append(f"{model_name}: empty response (blocked or no text)")
-                break  # retrying an empty/blocked response rarely helps
-            except Exception as e:
-                msg = str(e)
-                errors.append(f"{model_name} (try {attempt + 1}): {msg[:200]}")
-                print(f"Model {model_name} failed (try {attempt + 1}): {msg}")
-                retryable = any(
-                    k in msg for k in ("429", "500", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE")
-                )
-                if retryable and attempt < MAX_RETRIES - 1:
-                    time.sleep(2 ** (attempt + 1))  # 2s, 4s
-                    continue
-                break  # 404 / 400 / 403 won't fix themselves
+
+_working_model = None  # remember the model that worked, to skip failed ones on later pages
+
+
+def extract_page_text(img_bytes: bytes) -> str:
+    """Send one page image to Gemini. Tries configured models, then auto-discovered
+    ones if they were retired (404). Raises an error containing the real reasons."""
+    global _working_model
+    errors = []
+    tried = set()
+
+    candidates = ([_working_model] if _working_model else []) + MODELS
+    for model_name in candidates:
+        if model_name in tried:
+            continue
+        tried.add(model_name)
+        text = _try_model(model_name, img_bytes, errors)
+        if text:
+            _working_model = model_name
+            return text
+
+    if any("404" in e or "NOT_FOUND" in e for e in errors):
+        for model_name in discover_models():
+            if model_name in tried:
+                continue
+            tried.add(model_name)
+            text = _try_model(model_name, img_bytes, errors)
+            if text:
+                _working_model = model_name
+                return text
 
     raise RuntimeError("AI extraction failed: " + " | ".join(errors))
 

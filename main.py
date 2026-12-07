@@ -5,6 +5,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from converter import process_pdf_to_word
+from merge import router as merge_router  # <-- ADD THIS (change 'merge' if your file has a different name)
 
 app = FastAPI(title="SKAIDOC - AI PDF to Word Converter")
 
@@ -14,6 +15,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(merge_router)  # <-- ADD THIS LINE
 
 UPLOAD_DIR = "temp_uploads"
 OUTPUT_DIR = "outputs"

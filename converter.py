@@ -1,48 +1,58 @@
 import os
+import re
 import fitz  # PyMuPDF
 from pdf2docx import Converter
 from docx import Document
 from google import genai
 from google.genai import types
 
-# Initialize Gemini client (automatically reads GEMINI_API_KEY from environment)
 client = genai.Client()
 
+def has_devanagari_or_broken_font(text: str) -> bool:
+    """Checks if text contains Marathi/Hindi (Devanagari) or garbled legacy font characters."""
+    # Check for Devanagari Unicode range (\u0900-\u097F)
+    if re.search(r"[\u0900-\u097F]", text):
+        return True
+    # Check for replacement characters indicating broken font encoding
+    if "\ufffd" in text:
+        return True
+    return False
 
-def is_digital_pdf(pdf_path: str) -> bool:
-    """Checks if the PDF contains selectable digital text."""
+def is_clean_english_digital_pdf(pdf_path: str) -> bool:
+    """Checks if the PDF is a clean English digital PDF suitable for fast conversion."""
     doc = fitz.open(pdf_path)
     total_text = ""
-    # Check up to the first 3 pages for selectable text
     for page in doc[:3]:
         total_text += page.get_text().strip()
     doc.close()
-    return len(total_text) > 50
 
+    # If very little text (scanned image) OR contains Marathi/Hindi/broken fonts -> use Gemini AI
+    if len(total_text) <= 50 or has_devanagari_or_broken_font(total_text):
+        return False
+    return True
 
 def convert_digital_pdf(pdf_path: str, docx_path: str):
-    """Converts standard text-based PDFs directly to Word."""
+    """Converts standard English text-based PDFs directly to Word."""
     cv = Converter(pdf_path)
     cv.convert(docx_path, start=0, end=None)
     cv.close()
 
-
-def convert_scanned_pdf_with_ai(pdf_path: str, docx_path: str):
-    """Renders scanned PDF pages as images, extracts structure via Gemini, and builds a .docx."""
+def convert_with_gemini_ai(pdf_path: str, docx_path: str):
+    """Uses Gemini Vision AI for accurate English, Marathi, and Hindi OCR into .docx."""
     pdf_doc = fitz.open(pdf_path)
     word_doc = Document()
 
     prompt = (
-        "Extract all text from this document page accurately. "
+        "Extract all text from this document page accurately in its original language "
+        "(including Marathi, Hindi, or English). Fix any broken legacy font characters into clean Unicode text. "
         "Preserve the document structure using basic Markdown: "
         "use '# ' for main titles, '## ' for section headings, and '- ' for bullet points. "
-        "Format tables cleanly as plain text rows separated by ' | '. "
-        "Output ONLY the extracted content with no conversational intro or outro."
+        "Format tables cleanly as rows separated by ' | '. "
+        "Output ONLY the extracted content with no extra commentary."
     )
 
     for page_num in range(len(pdf_doc)):
         page = pdf_doc[page_num]
-        # Render page to high-res PNG bytes
         pix = page.get_pixmap(dpi=200)
         img_bytes = pix.tobytes("png")
 
@@ -56,7 +66,6 @@ def convert_scanned_pdf_with_ai(pdf_path: str, docx_path: str):
 
         extracted_text = response.text or ""
 
-        # Parse basic Markdown structure into Word elements
         for line in extracted_text.splitlines():
             clean_line = line.strip()
             if not clean_line:
@@ -72,19 +81,17 @@ def convert_scanned_pdf_with_ai(pdf_path: str, docx_path: str):
             else:
                 word_doc.add_paragraph(clean_line)
 
-        # Add a page break between pages (except after the last page)
         if page_num < len(pdf_doc) - 1:
             word_doc.add_page_break()
 
     pdf_doc.close()
     word_doc.save(docx_path)
 
-
 def process_pdf_to_word(pdf_path: str, docx_path: str) -> str:
-    """Routes the PDF to either fast conversion or AI OCR conversion."""
-    if is_digital_pdf(pdf_path):
+    """Routes clean English PDFs to fast converter and Marathi/Hindi/Scanned PDFs to Gemini AI."""
+    if is_clean_english_digital_pdf(pdf_path):
         convert_digital_pdf(pdf_path, docx_path)
         return "standard"
     else:
-        convert_scanned_pdf_with_ai(pdf_path, docx_path)
+        convert_with_gemini_ai(pdf_path, docx_path)
         return "ai_ocr"

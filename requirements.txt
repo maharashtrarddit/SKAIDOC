@@ -1,8 +1,8 @@
 fastapi
 uvicorn
 python-multipart
-pdf2docx
 pymupdf
-google-genai
-python-docx
 pypdf
+python-docx
+pdf2docx
+google-genai

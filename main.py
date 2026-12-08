@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from converter import process_pdf_to_word
 from split import router as split_router
 from merger import router as merge_router
+from compressor import router as compress_router
 
 app = FastAPI(title="SKAIDOC - AI PDF to Word Converter")
 
@@ -15,11 +16,12 @@ app.add_middleware(
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-Output-Count", "X-Conversion-Mode"],
+    expose_headers=["X-Output-Count", "X-Conversion-Mode", "X-Original-Size", "X-Compressed-Size"],
 )
 
 app.include_router(split_router)
 app.include_router(merge_router)
+app.include_router(compress_router)
 
 UPLOAD_DIR = "temp_uploads"
 OUTPUT_DIR = "outputs"

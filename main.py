@@ -9,6 +9,7 @@ from split import router as split_router
 from merger import router as merge_router
 from compressor import router as compress_router
 from exporter import router as export_router
+from pdfmaker import router as pdfmaker_router
 
 app = FastAPI(title="SKAIDOC - AI PDF to Word Converter")
 
@@ -24,6 +25,7 @@ app.include_router(split_router)
 app.include_router(merge_router)
 app.include_router(compress_router)
 app.include_router(export_router)
+app.include_router(pdfmaker_router)
 
 UPLOAD_DIR = "temp_uploads"
 OUTPUT_DIR = "outputs"

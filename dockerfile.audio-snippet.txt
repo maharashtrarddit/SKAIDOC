@@ -1,0 +1,6 @@
+# Add these lines to your Dockerfile, AFTER "RUN pip install ... -r requirements.txt".
+# They download the speech model while the image is built, so the first user
+# does not wait for a ~460 MB download. (Change "small" to match WHISPER_MODEL.)
+ENV HF_HOME=/models
+RUN python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"
+ 

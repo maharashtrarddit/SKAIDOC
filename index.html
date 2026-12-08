@@ -92,6 +92,12 @@ nav .menu a[aria-current]{background:var(--sky-soft);border-bottom:0}
 .opts small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 @media (max-width:640px){header{height:auto;flex-wrap:wrap;padding:10px 16px;gap:6px 16px}nav{width:100%;flex-wrap:wrap;gap:0 18px}nav>a,.ddbtn{padding:10px 0}.menu{position:static;box-shadow:none;border:0;padding:0 0 6px 6px;min-width:0}.dd:hover .menu{display:none}.dd.open .menu{display:block}.btn{padding:18px 34px;font-size:19px}}
+.sgbar{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:10px}.sgbar .link{margin-left:0}.sgbar .link:disabled{opacity:.4;cursor:default;text-decoration:none}
+.sgwrap{position:relative;display:inline-block;max-width:100%;border:1px solid var(--line);box-shadow:0 6px 20px rgba(22,40,58,.12);background:#fff;line-height:0;touch-action:none}
+.sgwrap canvas{max-width:100%}
+.sgbox{position:absolute;border:2px dashed var(--sky-dark);background:rgba(42,167,232,.16);cursor:move;display:flex;align-items:center;justify-content:center;color:var(--sky-dark);font-weight:700;font-size:13px;line-height:1;touch-action:none;user-select:none}
+.sgbox i{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:var(--sky-dark);border:2px solid #fff;border-radius:50%;cursor:nwse-resize}
+#sgwork[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -131,6 +137,7 @@ nav .menu a[aria-current]{background:var(--sky-soft);border-bottom:0}
     <a href="#merge" id="t-merge">Merge PDF</a>
     <a href="#split" id="t-split">Split PDF</a>
     <a href="#compress" id="t-compress">Compress PDF</a>
+    <a href="#sign" id="t-sign">Sign PDF</a>
   </nav>
 </header>
 
@@ -278,6 +285,7 @@ nav .menu a[aria-current]{background:var(--sky-soft);border-bottom:0}
 
 <footer>© 2026 SKAIDOC • Files are automatically deleted after conversion</footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 // ---- Connect to your backend: change these two lines if your API differs ----
 const API_URL = "/convert";   // your FastAPI upload endpoint
@@ -487,6 +495,139 @@ function makeTool(c) {
 }
 TOOLS.forEach(makeTool);
 
+// ---------------- Sign PDF (DSC / .pfx) ----------------
+const SIGN_URL = "/sign-pdf";
+(function () {
+  const sec = document.createElement("section");
+  sec.className = "panel"; sec.id = "p-sign"; sec.hidden = true;
+  sec.innerHTML = `
+    <div class="drop" id="sgdrop">
+      <div id="sgpick"><button class="btn" id="sgchoose" type="button">Select PDF file</button><p class="hint">or drop PDF here</p></div>
+      <div id="sgwork" hidden>
+        <div class="sgbar"><button class="link" id="sgprev" type="button">‹ Prev</button><b id="sgpg"></b><button class="link" id="sgnext" type="button">Next ›</button><button class="link" id="sgremove" type="button">Remove</button></div>
+        <p class="hint" style="margin:0 0 12px">Drag the box to where the signature should go. Drag its corner to resize.</p>
+        <div class="sgwrap" id="sgwrap"><canvas id="sgcv"></canvas><div class="sgbox" id="sgbox"><span>Sign here</span><i id="sgrs"></i></div></div>
+        <div class="opts show" id="sgopts">
+          <label>Certificate file (.pfx or .p12)<input type="file" id="sgcert" accept=".pfx,.p12"></label>
+          <label>Certificate password<input type="password" id="sgpw" autocomplete="off"></label>
+          <label>Reason (optional)<input type="text" id="sgreason" placeholder="e.g. I approve this document"></label>
+        </div>
+        <div class="actions show" id="sgactions"><button class="btn" id="sggo" type="button">Sign PDF</button></div>
+      </div>
+      <div class="bar" id="sgbar" aria-hidden="true"><i></i></div>
+      <div class="status" id="sgstatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="points"><span>Signature you can verify in Adobe Reader</span><span>Certificate is used once, never stored</span><span>See the page before you sign</span></div>
+    <input type="file" id="sginput" accept="application/pdf,.pdf" hidden>`;
+  document.querySelector(".stage").appendChild(sec);
+
+  const g = k => $("sg" + k);
+  const say = (m, err) => { g("status").className = "status" + (err ? " err" : ""); g("status").textContent = m || ""; };
+  let file = null, doc = null, pageNo = 1;
+
+  async function render() {
+    const pg = await doc.getPage(pageNo);
+    const v1 = pg.getViewport({ scale: 1 });
+    const scale = Math.min(1.5, 620 / v1.width);
+    const vp = pg.getViewport({ scale });
+    const cv = g("cv"), dpr = window.devicePixelRatio || 1;
+    cv.width = vp.width * dpr; cv.height = vp.height * dpr;
+    cv.style.width = vp.width + "px"; cv.style.height = vp.height + "px";
+    await pg.render({ canvasContext: cv.getContext("2d"), viewport: pg.getViewport({ scale: scale * dpr }) }).promise;
+    g("pg").textContent = "Page " + pageNo + " of " + doc.numPages;
+    g("prev").disabled = pageNo <= 1; g("next").disabled = pageNo >= doc.numPages;
+    const b = g("box"), w = vp.width, h = vp.height;   // keep the box inside the page
+    if (!b.dataset.set) { b.style.width = w * .36 + "px"; b.style.height = h * .08 + "px"; b.style.left = w * .56 + "px"; b.style.top = h * .86 + "px"; b.dataset.set = "1"; }
+    clampBox();
+  }
+  function clampBox() {
+    const b = g("box"), W = g("cv").clientWidth, H = g("cv").clientHeight;
+    const w = Math.min(b.offsetWidth, W), h = Math.min(b.offsetHeight, H);
+    b.style.width = w + "px"; b.style.height = h + "px";
+    b.style.left = Math.max(0, Math.min(W - w, b.offsetLeft)) + "px";
+    b.style.top = Math.max(0, Math.min(H - h, b.offsetTop)) + "px";
+  }
+  function drag(el, onMove) {
+    el.addEventListener("pointerdown", e => {
+      e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId);
+      const sx = e.clientX, sy = e.clientY;
+      const mv = ev => onMove(ev.clientX - sx, ev.clientY - sy);
+      const up = () => { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); clampBox(); };
+      el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up);
+      onMove.start && onMove.start();
+    });
+  }
+  const box = g("box"), rs = g("rs");
+  let b0;
+  const mvBox = (dx, dy) => { box.style.left = b0.l + dx + "px"; box.style.top = b0.t + dy + "px"; };
+  mvBox.start = () => { b0 = { l: box.offsetLeft, t: box.offsetTop }; };
+  const rsBox = (dx, dy) => { box.style.width = Math.max(60, b0.w + dx) + "px"; box.style.height = Math.max(26, b0.h + dy) + "px"; };
+  rsBox.start = () => { b0 = { w: box.offsetWidth, h: box.offsetHeight }; };
+  drag(box, mvBox); drag(rs, rsBox);
+
+  async function setFile(f) {
+    if (!f) return;
+    if (f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) { say("Please choose a PDF file.", true); return; }
+    if (!window.pdfjsLib) { say("The PDF viewer could not load. Check your internet connection and reload.", true); return; }
+    say("Opening PDF…");
+    try {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+    } catch (e) { say("This PDF could not be opened. It may be damaged or password protected.", true); return; }
+    file = f; pageNo = 1; delete box.dataset.set;
+    g("pick").style.display = "none"; g("work").hidden = false;
+    clearDl(); say("");
+    await render();
+  }
+  function clearDl() { const d = g("dl"); if (d) d.remove(); g("go").style.display = ""; }
+  function reset() {
+    file = null; doc = null; g("input").value = ""; g("cert").value = ""; g("pw").value = "";
+    g("pick").style.display = ""; g("work").hidden = true; clearDl(); say("");
+  }
+  g("choose").onclick = () => g("input").click();
+  g("input").onchange = () => setFile(g("input").files[0]);
+  g("remove").onclick = reset;
+  g("prev").onclick = () => { if (pageNo > 1) { pageNo--; render(); } };
+  g("next").onclick = () => { if (pageNo < doc.numPages) { pageNo++; render(); } };
+  const dz = g("drop");
+  ["dragenter", "dragover"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", ev => setFile(ev.dataTransfer.files[0]));
+
+  g("go").onclick = async () => {
+    const cert = g("cert").files[0];
+    if (!file) return;
+    if (!cert) { say("Please choose your certificate file (.pfx or .p12).", true); return; }
+    if (!g("pw").value) { say("Please enter the certificate password.", true); return; }
+    const btn = g("go"), W = g("cv").clientWidth, H = g("cv").clientHeight;
+    btn.disabled = true; btn.textContent = "Signing…"; g("bar").classList.add("on");
+    say("Signing your PDF…");
+    try {
+      const fd = new FormData();
+      fd.append("file", file); fd.append("cert", cert); fd.append("password", g("pw").value);
+      fd.append("reason", g("reason").value); fd.append("page", pageNo);
+      fd.append("fx", box.offsetLeft / W); fd.append("fy", box.offsetTop / H);
+      fd.append("fw", box.offsetWidth / W); fd.append("fh", box.offsetHeight / H);
+      const res = await fetch(SIGN_URL, { method: "POST", body: fd });
+      if (!res.ok) {
+        let msg = "Signing failed.";
+        try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j); }
+        catch (_) { msg = "Server error (" + res.status + ")."; }
+        throw new Error(msg);
+      }
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.id = "sgdl"; a.className = "btn"; a.href = url; a.download = file.name.replace(/\.pdf$/i, "") + "-signed.pdf";
+      a.textContent = "Download signed PDF";
+      btn.style.display = "none"; g("actions").appendChild(a);
+      g("pw").value = "";
+      say("Done. Your PDF is signed on page " + pageNo + ".");
+      a.click();
+    } catch (e) { say("Error: " + e.message, true); }
+    finally { btn.disabled = false; btn.textContent = "Sign PDF"; g("bar").classList.remove("on"); }
+  };
+})();
+
 // ---------------- Tabs ----------------
 const TEXT = {
   word:  ["PDF to WORD Converter", "Convert standard and scanned PDFs into editable Word documents using AI.", "Works with <b>Marathi, Hindi and English</b>."],
@@ -494,8 +635,9 @@ const TEXT = {
   split: ["Split PDF file", "Separate one PDF into several files, or pull out just the pages you need.", "Choose page ranges or split every N pages."],
   compress: ["Compress PDF file", "Reduce the file size of your PDF while keeping it readable.", "Great for emailing and uploading scanned documents."]
 };
+TEXT.sign = ["Sign PDF with DSC", "Preview your PDF, choose where to sign, and add your digital signature.", "Uses your .pfx / .p12 certificate."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const TITLES = { word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
 const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
 
 function setMenu(open) { $("dd").classList.toggle("open", open); $("ddbtn").setAttribute("aria-expanded", open ? "true" : "false"); }

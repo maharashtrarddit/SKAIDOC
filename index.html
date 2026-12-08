@@ -138,6 +138,7 @@ nav .menu a[aria-current]{background:var(--sky-soft);border-bottom:0}
     <a href="#split" id="t-split">Split PDF</a>
     <a href="#compress" id="t-compress">Compress PDF</a>
     <a href="#sign" id="t-sign">Sign PDF</a>
+    <a href="#audio" id="t-audio">Audio to Word</a>
   </nav>
 </header>
 
@@ -400,7 +401,17 @@ const TOOLS = [
   { key: "xlpdf", p: "x2", url: "/to-pdf", go: "Convert to PDF", busy: "Converting…", dl: "Download PDF",
     kind: "Excel", badge: "XLS", ext: ".pdf", accept: ".xls,.xlsx,.xlsm,.ods,.csv", exts: /\.(xlsx?|xlsm|ods|csv)$/i, bad: "Please choose an Excel file (.xls or .xlsx).",
     text: ["EXCEL to PDF Converter", "Convert Excel workbooks to PDF.", "Supports XLS, XLSX, XLSM, ODS and CSV."], opts: [],
-    points: ["Every sheet becomes PDF pages", "Keeps formatting and numbers", "Up to 50 MB per file"] }
+    points: ["Every sheet becomes PDF pages", "Keeps formatting and numbers", "Up to 50 MB per file"] },
+  { key: "audio", p: "au", url: "/audio-to-doc", go: "Convert to WORD", busy: "Working…", dl: "Download Word file",
+    poll: true, slow: true, slowMsg: "Uploading your audio…",
+    kind: "audio", badge: "AUD", ext: ".docx",
+    accept: ".mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.webm,.mp4,.mpeg,.mpga,audio/*",
+    exts: /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|wma|webm|mp4|mpeg|mpga)$/i,
+    bad: "Please choose an audio file (MP3, WAV, M4A, etc.).",
+    text: ["AUDIO to WORD Converter", "Turn a recording into an editable Word document with AI.", "Works with <b>Marathi, Hindi and English</b>."],
+    opts: [{ name: "language", label: "Spoken language", choices: [["auto", "Detect automatically"], ["mr", "Marathi"], ["hi", "Hindi"], ["en", "English"]] },
+           { name: "timestamps", label: "Time stamps", choices: [["no", "No: clean text only"], ["yes", "Yes: add [mm:ss] before each paragraph"]] }],
+    points: ["MP3, WAV, M4A and more", "Up to 60 minutes", "Choose the language for best results"] }
 ];
 
 function serverName(res, fallback) {
@@ -462,17 +473,31 @@ function makeTool(c) {
     const btn = id("go");
     btn.disabled = true; btn.textContent = c.busy;
     id("bar").classList.add("on");
-    say(c.slow ? "Working on your PDF. AI reading can take a few minutes for long files." : "Converting your " + (c.kind || "PDF") + "…");
+    say(c.slow ? (c.slowMsg || "Working on your PDF. AI reading can take a few minutes for long files.") : "Converting your " + (c.kind || "PDF") + "…");
     try {
       const fd = new FormData();
       fd.append("file", file);
       c.opts.forEach(o => fd.append(o.name, $(p + "o_" + o.name).value));
-      const res = await fetch(c.url, { method: "POST", body: fd });
+      let res = await fetch(c.url, { method: "POST", body: fd });
       if (!res.ok) {
         let msg = "Conversion failed.";
         try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j); }
         catch (_) { msg = "Server error (" + res.status + ")."; }
         throw new Error(msg);
+      }
+      if (c.poll) {   // long jobs: the server works in the background, we check its progress
+        const { job_id } = await res.json();
+        for (;;) {
+          await new Promise(r => setTimeout(r, 2000));
+          const sr = await fetch(c.url + "/status/" + job_id);
+          if (!sr.ok) throw new Error("Lost the job on the server. Please upload again.");
+          const s = await sr.json();
+          if (s.status === "error") throw new Error(s.error || "Conversion failed.");
+          if (s.status === "done") break;
+          say(s.status === "queued" ? "Waiting in line… keep this page open." : "Transcribing… " + Math.round(s.progress * 100) + "%. Keep this page open.");
+        }
+        res = await fetch(c.url + "/file/" + job_id);
+        if (!res.ok) throw new Error("Could not download the result. Please try again.");
       }
       const name = serverName(res, file.name.replace(/\.[^.]+$/, "") + (c.ext || ""));
       const note = res.headers.get("X-Note") || "";
@@ -637,7 +662,7 @@ const TEXT = {
 };
 TEXT.sign = ["Sign PDF with DSC", "Preview your PDF, choose where to sign, and add your digital signature.", "Uses your .pfx / .p12 certificate."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const TITLES = { word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", audio: "Audio to Word", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
 const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
 
 function setMenu(open) { $("dd").classList.toggle("open", open); $("ddbtn").setAttribute("aria-expanded", open ? "true" : "false"); }

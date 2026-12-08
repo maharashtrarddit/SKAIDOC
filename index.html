@@ -98,6 +98,12 @@ nav .menu a[aria-current]{background:var(--sky-soft);border-bottom:0}
 .sgbox{position:absolute;border:2px dashed var(--sky-dark);background:rgba(42,167,232,.16);cursor:move;display:flex;align-items:center;justify-content:center;color:var(--sky-dark);font-weight:700;font-size:13px;line-height:1;touch-action:none;user-select:none}
 .sgbox i{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:var(--sky-dark);border:2px solid #fff;border-radius:50%;cursor:nwse-resize}
 #sgwork[hidden]{display:none}
+.aumodes{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 auto 26px}
+.aumodes button{font:inherit;font-weight:700;font-size:14px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.aumodes button:hover{background:var(--sky-soft)}.aumodes button.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.aumodes button:focus-visible{outline:3px solid #0b5f8f;outline-offset:2px}
+.btn.recording{background:#d9382c;box-shadow:0 4px 0 #a82a20;animation:recpulse 1.4s ease-in-out infinite}.btn.recording:hover{background:#c8301f}
+@keyframes recpulse{50%{opacity:.82}}
 </style>
 </head>
 <body>
@@ -408,10 +414,10 @@ const TOOLS = [
     accept: ".mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.webm,.mp4,.mpeg,.mpga,audio/*",
     exts: /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|wma|webm|mp4|mpeg|mpga)$/i,
     bad: "Please choose an audio file (MP3, WAV, M4A, etc.).",
-    text: ["AUDIO to WORD Converter", "Turn a recording into an editable Word document with AI.", "Works with <b>Marathi, Hindi and English</b>."],
+    text: ["AUDIO to WORD Converter", "Upload a recording, speak into your microphone, or paste a link.", "Works with <b>Marathi, Hindi and English</b>."],
     opts: [{ name: "language", label: "Spoken language", choices: [["auto", "Detect automatically"], ["mr", "Marathi"], ["hi", "Hindi"], ["en", "English"]] },
            { name: "timestamps", label: "Time stamps", choices: [["no", "No: clean text only"], ["yes", "Yes: add [mm:ss] before each paragraph"]] }],
-    points: ["MP3, WAV, M4A and more", "Up to 60 minutes", "Choose the language for best results"] }
+    points: ["Upload, record or paste a link", "Marathi, Hindi and English", "Up to 60 minutes"] }
 ];
 
 function serverName(res, fallback) {
@@ -469,14 +475,16 @@ function makeTool(c) {
   dz.addEventListener("drop", ev => setFile(ev.dataTransfer.files[0]));
 
   id("go").onclick = async () => {
-    if (!file) return;
+    const srcUrl = c.getUrl ? c.getUrl() : "";
+    if (!file && !srcUrl) return;
     const btn = id("go");
     btn.disabled = true; btn.textContent = c.busy;
     id("bar").classList.add("on");
     say(c.slow ? (c.slowMsg || "Working on your PDF. AI reading can take a few minutes for long files.") : "Converting your " + (c.kind || "PDF") + "…");
     try {
       const fd = new FormData();
-      fd.append("file", file);
+      if (file) fd.append("file", file);
+      if (srcUrl) fd.append("url", srcUrl);
       c.opts.forEach(o => fd.append(o.name, $(p + "o_" + o.name).value));
       let res = await fetch(c.url, { method: "POST", body: fd });
       if (!res.ok) {
@@ -494,12 +502,12 @@ function makeTool(c) {
           const s = await sr.json();
           if (s.status === "error") throw new Error(s.error || "Conversion failed.");
           if (s.status === "done") break;
-          say(s.status === "queued" ? "Waiting in line… keep this page open." : "Transcribing… " + Math.round(s.progress * 100) + "%. Keep this page open.");
+          say(s.status === "queued" ? "Waiting in line… keep this page open." : s.status === "downloading" ? "Getting the audio from your link…" : "Transcribing… " + Math.round(s.progress * 100) + "%. Keep this page open.");
         }
         res = await fetch(c.url + "/file/" + job_id);
         if (!res.ok) throw new Error("Could not download the result. Please try again.");
       }
-      const name = serverName(res, file.name.replace(/\.[^.]+$/, "") + (c.ext || ""));
+      const name = serverName(res, (file ? file.name : "audio").replace(/\.[^.]+$/, "") + (c.ext || ""));
       const note = res.headers.get("X-Note") || "";
       const count = +res.headers.get("X-Output-Count") || 0;
       const url = URL.createObjectURL(await res.blob());
@@ -517,8 +525,102 @@ function makeTool(c) {
       id("bar").classList.remove("on");
     }
   };
+  c.api = { setFile, reset, getFile: () => file };   // lets a tool add extra inputs (mic, link)
 }
 TOOLS.forEach(makeTool);
+
+// ---- Audio: record with the microphone / paste a link ----
+(function () {
+  const c = TOOLS.find(t => t.key === "audio"), q = k => $("au" + k);
+  let mode = "file", rec = null, stream = null, chunks = [], timer = null, t0 = 0, discard = false;
+  const INFO = "Press the button and speak clearly, close to the microphone.";
+  const say = (m, err) => { q("status").className = "status" + (err ? " err" : ""); q("status").textContent = m || ""; };
+  const fmtT = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  const drop = q("drop"), pick = q("pick");
+
+  const modes = document.createElement("div");
+  modes.className = "aumodes";
+  modes.innerHTML = '<button type="button" data-m="file" class="on">Upload file</button><button type="button" data-m="rec">Record with mic</button><button type="button" data-m="url">Paste link</button>';
+  drop.insertBefore(modes, drop.firstChild);
+
+  const recBox = document.createElement("div");
+  recBox.style.display = "none";
+  recBox.innerHTML = '<button class="btn" id="aurecbtn" type="button">● Start recording</button><p class="hint" id="aurecinfo">' + INFO + '</p><audio id="aurecaudio" controls style="display:none;margin:16px auto 0;max-width:100%"></audio>';
+  const urlBox = document.createElement("div");
+  urlBox.className = "opts show"; urlBox.style.display = "none";
+  urlBox.innerHTML = '<label>Audio link<input type="url" id="auurl" placeholder="https://example.com/recording.mp3" autocomplete="off"><small>A direct link to an audio file, or a link from a video site. Private or login-only links will not work.</small></label>';
+  pick.parentNode.insertBefore(recBox, pick);
+  pick.parentNode.insertBefore(urlBox, pick);
+
+  c.getUrl = () => mode === "url" ? q("url").value.trim() : "";
+
+  function stopMic(save) {
+    discard = !save;
+    if (timer) { clearInterval(timer); timer = null; }
+    if (rec && rec.state !== "inactive") { try { rec.stop(); } catch (_) {} }
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    q("recbtn").classList.remove("recording");
+  }
+  function resetRecUi() {
+    stopMic(false);
+    q("recbtn").textContent = "● Start recording"; q("recinfo").textContent = INFO;
+    const a = q("recaudio"); a.pause(); a.removeAttribute("src"); a.style.display = "none";
+  }
+  async function startMic() {
+    if (!navigator.mediaDevices || !window.MediaRecorder) { say("This browser cannot record audio. Please upload a file instead.", true); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (_) { say("Microphone access was blocked. Allow the microphone for this site in your browser, then try again.", true); return; }
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+    rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    chunks = []; discard = false;
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => { if (!discard && chunks.length) finish(rec.mimeType || mime); };
+    rec.start(1000); t0 = Date.now(); say("");
+    q("recbtn").textContent = "■ Stop recording"; q("recbtn").classList.add("recording");
+    timer = setInterval(() => {
+      const s = Math.floor((Date.now() - t0) / 1000);
+      q("recinfo").textContent = "Recording… " + fmtT(s);
+      if (s >= 3600) stopMic(true);                       // 60 minute limit
+    }, 500);
+  }
+  function finish(mime) {
+    const ext = /mp4/.test(mime) ? ".m4a" : /ogg/.test(mime) ? ".ogg" : ".webm";
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+    const f = new File(chunks, "recording-" + stamp + ext, { type: mime || "audio/webm" });
+    q("recbtn").textContent = "● Record again";
+    q("recinfo").textContent = "Recorded " + fmtT(Math.round((Date.now() - t0) / 1000)) + ". Listen if you like, then convert.";
+    const a = q("recaudio"); a.src = URL.createObjectURL(f); a.style.display = "block";
+    c.api.setFile(f); pick.style.display = "none";
+  }
+  q("recbtn").onclick = () => {
+    if (rec && rec.state === "recording") { stopMic(true); return; }
+    c.api.reset(); pick.style.display = "none";
+    const a = q("recaudio"); a.pause(); a.style.display = "none";
+    startMic();
+  };
+
+  function urlChanged() {
+    const ok = /^https?:\/\/\S+$/i.test(c.getUrl());
+    ["opts", "actions"].forEach(k => q(k).classList.toggle("show", ok));
+    const d = q("dl"); if (d) d.remove();
+    q("go").style.display = ""; say("");
+  }
+  q("url").addEventListener("input", urlChanged);
+
+  function showMode() {
+    recBox.style.display = mode === "rec" ? "" : "none";
+    urlBox.style.display = mode === "url" ? "block" : "none";
+    pick.style.display = mode === "file" && !c.api.getFile() ? "" : "none";
+    modes.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
+    if (mode === "url") urlChanged();
+  }
+  modes.onclick = e => {
+    const b = e.target.closest("button[data-m]");
+    if (!b || b.dataset.m === mode) return;
+    resetRecUi(); c.api.reset(); mode = b.dataset.m; showMode();
+  };
+  q("remove").addEventListener("click", () => setTimeout(() => { resetRecUi(); showMode(); }, 0));
+})();
 
 // ---------------- Sign PDF (DSC / .pfx) ----------------
 const SIGN_URL = "/sign-pdf";

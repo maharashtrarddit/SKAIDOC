@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SKAIDOC – AI PDF to Word Converter</title>
+<link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
@@ -17,7 +18,8 @@ html,body{margin:0}
 body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
 header{background:#fff;border-bottom:1px solid var(--line);padding:0 28px;height:64px;display:flex;align-items:center;gap:36px}
 .logo{font-weight:800;font-size:26px;letter-spacing:-.5px;color:var(--ink);text-decoration:none}
-.logo b{color:var(--sky)}
+.logo{display:flex;align-items:center}
+.logo img{display:block;height:40px;width:auto;max-width:100%}
 nav{display:flex;gap:28px;font-weight:700;font-size:14px}
 nav a{color:var(--ink);text-decoration:none}
 nav a:hover,nav a[aria-current]{color:var(--sky-dark)}
@@ -81,7 +83,7 @@ nav a[aria-current]{border-bottom-color:var(--sky)}
 </head>
 <body>
 <header>
-  <a class="logo" href="/">SKAI<b>DOC</b></a>
+  <a class="logo" href="/" aria-label="SKAIDOC home"><img src="/logo.jpg" alt="SKAIDOC" width="170" height="40"></a>
   <nav>
     <a href="#word" id="t-word">PDF to Word</a>
     <a href="#merge" id="t-merge">Merge PDF</a>
@@ -203,7 +205,7 @@ const API_URL = "/convert";   // your FastAPI upload endpoint
 const FIELD   = "file";       // name of the upload field it expects
 const MERGE_URL = "/merge";   // merge endpoint (merger.py)
 const MERGE_FIELD = "files";  // must stay "files"
-const SPLIT_URL = "/split";   // split endpoint (splitter.py)
+const SPLIT_URL = "/split";   // split endpoint (split.py)
 // -----------------------------------------------------------------------------
 
 const $ = id => document.getElementById(id);

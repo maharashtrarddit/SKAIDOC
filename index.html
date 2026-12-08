@@ -88,6 +88,7 @@ nav a[aria-current]{border-bottom-color:var(--sky)}
     <a href="#word" id="t-word">PDF to Word</a>
     <a href="#merge" id="t-merge">Merge PDF</a>
     <a href="#split" id="t-split">Split PDF</a>
+    <a href="#compress" id="t-compress">Compress PDF</a>
   </nav>
 </header>
 
@@ -190,11 +191,47 @@ nav a[aria-current]{border-bottom-color:var(--sky)}
       <span>Up to 50 MB</span>
     </div>
   </section>
+  <section class="panel" id="p-compress" hidden>
+    <div class="drop" id="cdrop">
+      <div id="cpick">
+        <button class="btn" id="cchoose" type="button">Select PDF file</button>
+        <p class="hint">or drop PDF here</p>
+      </div>
+      <div class="file" id="cfile">
+        <div class="badge">PDF</div>
+        <div>
+          <div class="fname" id="cfname"></div>
+          <div class="fsize" id="cfsize"></div>
+        </div>
+        <button class="link" id="cremove" type="button">Remove</button>
+      </div>
+      <div class="opts" id="copts">
+        <label>Compression level
+          <select id="clevel">
+            <option value="recommended" selected>Recommended: good quality, smaller size</option>
+            <option value="extreme">Extreme: smallest size, lower image quality</option>
+            <option value="low">Low: keeps full quality, saves less</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions" id="cactions">
+        <button class="btn" id="ccompress" type="button">Compress PDF</button>
+      </div>
+      <div class="bar" id="cbar" aria-hidden="true"><i></i></div>
+      <div class="status" id="cstatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="points">
+      <span>Shrinks scanned and image-heavy PDFs</span>
+      <span>Text stays sharp and selectable</span>
+      <span>Never returns a bigger file</span>
+    </div>
+  </section>
   </div>
 
   <input type="file" id="input" accept="application/pdf,.pdf" hidden>
   <input type="file" id="minput" accept="application/pdf,.pdf" multiple hidden>
   <input type="file" id="sinput" accept="application/pdf,.pdf" hidden>
+  <input type="file" id="cinput" accept="application/pdf,.pdf" hidden>
 </main>
 
 <footer>© 2026 SKAIDOC • Files are automatically deleted after conversion</footer>
@@ -205,6 +242,7 @@ const API_URL = "/convert";   // your FastAPI upload endpoint
 const FIELD   = "file";       // name of the upload field it expects
 const MERGE_URL = "/merge";   // merge endpoint (merger.py)
 const MERGE_FIELD = "files";  // must stay "files"
+const COMPRESS_URL = "/compress"; // compress endpoint (compressor.py)
 const SPLIT_URL = "/split";   // split endpoint (split.py)
 // -----------------------------------------------------------------------------
 
@@ -286,21 +324,23 @@ $("convert").onclick = async () => {
 const TEXT = {
   word:  ["PDF to WORD Converter", "Convert standard and scanned PDFs into editable Word documents using AI.", "Works with <b>Marathi, Hindi and English</b>."],
   merge: ["Merge PDF files", "Combine PDFs into one document, in the order you want.", "Use the arrows to change the order."],
-  split: ["Split PDF file", "Separate one PDF into several files, or pull out just the pages you need.", "Choose page ranges or split every N pages."]
+  split: ["Split PDF file", "Separate one PDF into several files, or pull out just the pages you need.", "Choose page ranges or split every N pages."],
+  compress: ["Compress PDF file", "Reduce the file size of your PDF while keeping it readable.", "Great for emailing and uploading scanned documents."]
 };
 function showTab() {
-  const m = ["#merge", "#split"].includes(location.hash) ? location.hash.slice(1) : "word";
+  const m = ["#merge", "#split", "#compress"].includes(location.hash) ? location.hash.slice(1) : "word";
   $("p-word").hidden = m !== "word";
   $("p-merge").hidden = m !== "merge";
   $("p-split").hidden = m !== "split";
+  $("p-compress").hidden = m !== "compress";
   $("h1").textContent = TEXT[m][0];
   $("sub").textContent = TEXT[m][1];
   $("small").innerHTML = TEXT[m][2];
-  ["word","merge","split"].forEach(k => {
+  ["word","merge","split","compress"].forEach(k => {
     const a = $("t-" + k);
     if (k === m) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  document.title = ({word: "PDF to Word", merge: "Merge PDF", split: "Split PDF"})[m] + " – SKAIDOC";
+  document.title = ({word: "PDF to Word", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF"})[m] + " – SKAIDOC";
 }
 window.addEventListener("hashchange", showTab);
 showTab();
@@ -464,6 +504,79 @@ $("ssplit").onclick = async () => {
   } finally {
     btn.disabled = false; btn.textContent = "Split PDF";
     $("sbar").classList.remove("on");
+  }
+};
+
+// ---------------- Compress ----------------
+const cinput = $("cinput"), cdrop = $("cdrop");
+let cfile = null;
+const cStatus = (msg, err) => { $("cstatus").className = "status" + (err ? " err" : ""); $("cstatus").textContent = msg || ""; };
+function cRemoveDownload() { const d = $("cdl"); if (d) d.remove(); $("ccompress").style.display = ""; }
+
+function setCompressFile(f) {
+  if (!f) return;
+  if (f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) { cStatus("Please choose a PDF file.", true); return; }
+  cfile = f;
+  $("cfname").textContent = f.name;
+  $("cfsize").textContent = fmt(f.size);
+  $("cpick").style.display = "none";
+  $("cfile").classList.add("show");
+  $("copts").classList.add("show");
+  $("cactions").classList.add("show");
+  cRemoveDownload(); cStatus("");
+}
+function resetCompress() {
+  cfile = null; cinput.value = "";
+  $("cpick").style.display = "";
+  $("cfile").classList.remove("show");
+  $("copts").classList.remove("show");
+  $("cactions").classList.remove("show");
+  cRemoveDownload(); cStatus("");
+}
+$("clevel").onchange = cRemoveDownload;
+$("cchoose").onclick = () => cinput.click();
+cinput.onchange = () => setCompressFile(cinput.files[0]);
+$("cremove").onclick = resetCompress;
+["dragenter","dragover"].forEach(e => cdrop.addEventListener(e, ev => { ev.preventDefault(); cdrop.classList.add("over"); }));
+["dragleave","drop"].forEach(e => cdrop.addEventListener(e, ev => { ev.preventDefault(); cdrop.classList.remove("over"); }));
+cdrop.addEventListener("drop", ev => setCompressFile(ev.dataTransfer.files[0]));
+
+$("ccompress").onclick = async () => {
+  if (!cfile) return;
+  const btn = $("ccompress");
+  btn.disabled = true; btn.textContent = "Compressing…";
+  $("cbar").classList.add("on"); cStatus("Compressing your PDF…");
+  try {
+    const fd = new FormData();
+    fd.append("file", cfile);
+    fd.append("level", $("clevel").value);
+    const res = await fetch(COMPRESS_URL, { method: "POST", body: fd });
+    if (!res.ok) {
+      let msg = "Compression failed.";
+      try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j); }
+      catch (_) { msg = "Server error (" + res.status + ")."; }
+      throw new Error(msg);
+    }
+    const before = +res.headers.get("X-Original-Size") || cfile.size;
+    const blob = await res.blob();
+    const after = blob.size;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.id = "cdl"; a.className = "btn"; a.href = url;
+    a.download = cfile.name.replace(/\.pdf$/i, "") + "_compressed.pdf";
+    a.textContent = "Download compressed PDF";
+    btn.style.display = "none";
+    $("cactions").appendChild(a);
+    const pct = Math.round((1 - after / before) * 100);
+    cStatus(pct > 0
+      ? "Done. Reduced from " + fmt(before) + " to " + fmt(after) + " (" + pct + "% smaller)."
+      : "This file is already well optimized, so its size did not change. Try the Extreme level for more savings.");
+    a.click();
+  } catch (e) {
+    cStatus("Error: " + e.message, true);
+  } finally {
+    btn.disabled = false; btn.textContent = "Compress PDF";
+    $("cbar").classList.remove("on");
   }
 };
 </script>

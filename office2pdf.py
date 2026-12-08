@@ -1,18 +1,18 @@
 """
-to_pdf.py - Convert PowerPoint, Excel, Word and image files to PDF.
+office2pdf.py - Convert PowerPoint, Excel, Word and image files to PDF.
 
 Requirements:
     pip install Pillow
     LibreOffice installed (the `soffice` command) for PowerPoint/Excel.
 
 Usage (Python):
-    from to_pdf import convert_to_pdf
+    from office2pdf import convert_to_pdf
     convert_to_pdf("slides.pptx")                  # -> slides.pdf
     convert_to_pdf("data.xlsx", "out/data.pdf")
     convert_to_pdf("photo.jpg")
 
 Usage (CLI):
-    python to_pdf.py file1.pptx file2.xlsx photo.png [-o OUTPUT_DIR]
+    python office2pdf.py file1.pptx file2.xlsx photo.png [-o OUTPUT_DIR]
 """
 
 import argparse

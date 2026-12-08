@@ -65,6 +65,8 @@ nav a[aria-current]{border-bottom-color:var(--sky)}
 .ddbtn:focus-visible,nav a:focus-visible{outline:3px solid #0b5f8f;outline-offset:2px}
 .menu{display:none;position:absolute;top:100%;left:-12px;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(22,40,58,.14);padding:6px;z-index:30}
 .dd.open .menu{display:block}
+.menu{min-width:270px}.mh{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);padding:10px 14px 4px;text-transform:uppercase}.mh:not(:first-child){margin-top:6px;border-top:1px solid var(--line);padding-top:14px}
+.ico{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;margin-right:12px;vertical-align:middle;font-size:12px;font-weight:800;line-height:1;color:#fff}.ico.i-img{background:#f2b01e}.ico.i-doc{background:#2b5fb4}.ico.i-ppt{background:#e8704f}.ico.i-xls{background:#1f8a4c}
 @media (hover:hover){.dd:hover .menu{display:block}}
 nav .menu a{display:block;padding:10px 14px;border-radius:8px;border-bottom:0;white-space:nowrap}
 nav .menu a:hover{background:var(--sky-soft)}
@@ -99,10 +101,16 @@ nav .menu a[aria-current]{background:var(--sky-soft);border-bottom:0}
     <div class="dd" id="dd">
       <button class="ddbtn" id="ddbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="ddmenu">Convert PDF <span aria-hidden="true">&#9662;</span></button>
       <div class="menu" id="ddmenu">
-        <a href="#word" id="t-word">PDF to Word</a>
-        <a href="#ppt" id="t-ppt">PDF to PowerPoint</a>
-        <a href="#excel" id="t-excel">PDF to Excel</a>
-        <a href="#image" id="t-image">PDF to Image</a>
+        <div class="mh">Convert from PDF</div>
+        <a href="#word" id="t-word"><span class="ico i-doc" aria-hidden="true">W</span>PDF to Word</a>
+        <a href="#ppt" id="t-ppt"><span class="ico i-ppt" aria-hidden="true">P</span>PDF to PowerPoint</a>
+        <a href="#excel" id="t-excel"><span class="ico i-xls" aria-hidden="true">X</span>PDF to Excel</a>
+        <a href="#image" id="t-image"><span class="ico i-img" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="8" cy="8" r="2.5" fill="#fff"/><path d="M2 21l7-9 4 5 3-4 6 8z" fill="#fff"/></svg></span>PDF to Image</a>
+        <div class="mh">Convert to PDF</div>
+        <a href="#jpgpdf" id="t-jpgpdf"><span class="ico i-img" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="8" cy="8" r="2.5" fill="#fff"/><path d="M2 21l7-9 4 5 3-4 6 8z" fill="#fff"/></svg></span>JPG to PDF</a>
+        <a href="#wordpdf" id="t-wordpdf"><span class="ico i-doc" aria-hidden="true">W</span>WORD to PDF</a>
+        <a href="#pptpdf" id="t-pptpdf"><span class="ico i-ppt" aria-hidden="true">P</span>POWERPOINT to PDF</a>
+        <a href="#xlpdf" id="t-xlpdf"><span class="ico i-xls" aria-hidden="true">X</span>EXCEL to PDF</a>
       </div>
     </div>
     <a href="#merge" id="t-merge">Merge PDF</a>
@@ -353,7 +361,23 @@ const TOOLS = [
     text: ["PDF to IMAGE Converter", "Save every page of your PDF as a picture.", "Several pages download together as one ZIP."],
     opts: [{ name: "fmt", label: "Image format", choices: [["jpg", "JPG: smaller files"], ["png", "PNG: sharper text"]] },
            { name: "dpi", label: "Quality", choices: [["150", "Standard (150 DPI)"], ["200", "High (200 DPI)"], ["100", "Low (100 DPI): smallest files"]] }],
-    points: ["JPG or PNG", "Up to 200 pages", "ZIP for multi-page PDFs"] }
+    points: ["JPG or PNG", "Up to 200 pages", "ZIP for multi-page PDFs"] },
+  { key: "jpgpdf", p: "j2", url: "/to-pdf", go: "Convert to PDF", busy: "Converting…", dl: "Download PDF",
+    kind: "image", badge: "IMG", ext: ".pdf", accept: ".jpg,.jpeg,.png,.bmp,.gif,.tif,.tiff,.webp,image/*", exts: /\.(jpe?g|png|bmp|gif|tiff?|webp)$/i, bad: "Please choose an image file (JPG, PNG, etc.).",
+    text: ["JPG to PDF Converter", "Turn your pictures into a PDF document.", "Also works with PNG, TIFF, GIF, BMP and WEBP."], opts: [],
+    points: ["JPG, PNG, TIFF and more", "Transparent images get a white background", "Multi-page TIFF stays multi-page"] },
+  { key: "wordpdf", p: "w2", url: "/to-pdf", go: "Convert to PDF", busy: "Converting…", dl: "Download PDF",
+    kind: "Word", badge: "DOC", ext: ".pdf", accept: ".doc,.docx,.odt,.rtf", exts: /\.(docx?|odt|rtf)$/i, bad: "Please choose a Word file (.doc or .docx).",
+    text: ["WORD to PDF Converter", "Convert Word documents to PDF.", "Supports DOC, DOCX, ODT and RTF."], opts: [],
+    points: ["Keeps text and tables", "Marathi and Hindi fonts supported", "Up to 50 MB per file"] },
+  { key: "pptpdf", p: "p2", url: "/to-pdf", go: "Convert to PDF", busy: "Converting…", dl: "Download PDF",
+    kind: "PowerPoint", badge: "PPT", ext: ".pdf", accept: ".ppt,.pptx,.pps,.ppsx,.odp", exts: /\.(pptx?|ppsx?|odp)$/i, bad: "Please choose a PowerPoint file (.ppt or .pptx).",
+    text: ["POWERPOINT to PDF Converter", "Convert PowerPoint slides to PDF.", "Supports PPT, PPTX, PPS, PPSX and ODP."], opts: [],
+    points: ["One PDF page per slide", "Keeps layout and pictures", "Up to 50 MB per file"] },
+  { key: "xlpdf", p: "x2", url: "/to-pdf", go: "Convert to PDF", busy: "Converting…", dl: "Download PDF",
+    kind: "Excel", badge: "XLS", ext: ".pdf", accept: ".xls,.xlsx,.xlsm,.ods,.csv", exts: /\.(xlsx?|xlsm|ods|csv)$/i, bad: "Please choose an Excel file (.xls or .xlsx).",
+    text: ["EXCEL to PDF Converter", "Convert Excel workbooks to PDF.", "Supports XLS, XLSX, XLSM, ODS and CSV."], opts: [],
+    points: ["Every sheet becomes PDF pages", "Keeps formatting and numbers", "Up to 50 MB per file"] }
 ];
 
 function serverName(res, fallback) {
@@ -371,15 +395,15 @@ function makeTool(c) {
   sec.className = "panel"; sec.id = "p-" + c.key; sec.hidden = true;
   sec.innerHTML = `
     <div class="drop" id="${p}drop">
-      <div id="${p}pick"><button class="btn" id="${p}choose" type="button">Select PDF file</button><p class="hint">or drop PDF here</p></div>
-      <div class="file" id="${p}file"><div class="badge">PDF</div><div><div class="fname" id="${p}fname"></div><div class="fsize" id="${p}fsize"></div></div><button class="link" id="${p}remove" type="button">Remove</button></div>
+      <div id="${p}pick"><button class="btn" id="${p}choose" type="button">Select ${c.kind || "PDF"} file</button><p class="hint">or drop ${c.kind || "PDF"} here</p></div>
+      <div class="file" id="${p}file"><div class="badge">${c.badge || "PDF"}</div><div><div class="fname" id="${p}fname"></div><div class="fsize" id="${p}fsize"></div></div><button class="link" id="${p}remove" type="button">Remove</button></div>
       <div class="opts" id="${p}opts">${optsHtml}</div>
       <div class="actions" id="${p}actions"><button class="btn" id="${p}go" type="button">${c.go}</button></div>
       <div class="bar" id="${p}bar" aria-hidden="true"><i></i></div>
       <div class="status" id="${p}status" role="status" aria-live="polite"></div>
     </div>
     <div class="points">${c.points.map(t => `<span>${t}</span>`).join("")}</div>
-    <input type="file" id="${p}input" accept="application/pdf,.pdf" hidden>`;
+    <input type="file" id="${p}input" accept="${c.accept || "application/pdf,.pdf"}" hidden>`;
   document.querySelector(".stage").appendChild(sec);
 
   let file = null;
@@ -387,7 +411,8 @@ function makeTool(c) {
   const clearDl = () => { const d = id("dl"); if (d) d.remove(); id("go").style.display = ""; };
   function setFile(f) {
     if (!f) return;
-    if (f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) { say("Please choose a PDF file.", true); return; }
+    const okType = c.exts ? c.exts.test(f.name) : (f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+    if (!okType) { say(c.bad || "Please choose a PDF file.", true); return; }
     file = f;
     id("fname").textContent = f.name; id("fsize").textContent = fmt(f.size);
     id("pick").style.display = "none";
@@ -414,7 +439,7 @@ function makeTool(c) {
     const btn = id("go");
     btn.disabled = true; btn.textContent = c.busy;
     id("bar").classList.add("on");
-    say(c.slow ? "Working on your PDF. AI reading can take a few minutes for long files." : "Converting your PDF…");
+    say(c.slow ? "Working on your PDF. AI reading can take a few minutes for long files." : "Converting your " + (c.kind || "PDF") + "…");
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -426,7 +451,7 @@ function makeTool(c) {
         catch (_) { msg = "Server error (" + res.status + ")."; }
         throw new Error(msg);
       }
-      const name = serverName(res, file.name.replace(/\.pdf$/i, ""));
+      const name = serverName(res, file.name.replace(/\.[^.]+$/, "") + (c.ext || ""));
       const note = res.headers.get("X-Note") || "";
       const count = +res.headers.get("X-Output-Count") || 0;
       const url = URL.createObjectURL(await res.blob());
@@ -455,8 +480,8 @@ const TEXT = {
   compress: ["Compress PDF file", "Reduce the file size of your PDF while keeping it readable.", "Great for emailing and uploading scanned documents."]
 };
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF" };
-const CONVERT = ["word", "ppt", "excel", "image"];
+const TITLES = { word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
 
 function setMenu(open) { $("dd").classList.toggle("open", open); $("ddbtn").setAttribute("aria-expanded", open ? "true" : "false"); }
 $("ddbtn").onclick = e => { e.stopPropagation(); setMenu(!$("dd").classList.contains("open")); };

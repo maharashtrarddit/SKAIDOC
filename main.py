@@ -8,6 +8,7 @@ from converter import process_pdf_to_word
 from split import router as split_router
 from merger import router as merge_router
 from compressor import router as compress_router
+from exporter import router as export_router
 
 app = FastAPI(title="SKAIDOC - AI PDF to Word Converter")
 
@@ -16,12 +17,13 @@ app.add_middleware(
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-Output-Count", "X-Conversion-Mode", "X-Original-Size", "X-Compressed-Size"],
+    expose_headers=["X-Output-Count", "X-Conversion-Mode", "X-Original-Size", "X-Compressed-Size", "X-Note", "Content-Disposition"],
 )
 
 app.include_router(split_router)
 app.include_router(merge_router)
 app.include_router(compress_router)
+app.include_router(export_router)
 
 UPLOAD_DIR = "temp_uploads"
 OUTPUT_DIR = "outputs"

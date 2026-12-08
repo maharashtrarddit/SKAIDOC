@@ -1,0 +1,4 @@
+# add these to your requirements.txt
+faster-whisper
+python-docx
+ 

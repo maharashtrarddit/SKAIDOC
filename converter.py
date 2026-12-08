@@ -156,7 +156,7 @@ def discover_models():
     return _discovered_models
 
 
-def _try_model(model_name: str, img_bytes: bytes, errors: list):
+def _try_model(model_name: str, img_bytes: bytes, errors: list, prompt: str = None):
     from google.genai import types
 
     client = get_client()
@@ -166,7 +166,7 @@ def _try_model(model_name: str, img_bytes: bytes, errors: list):
                 model=model_name,
                 contents=[
                     types.Part.from_bytes(data=img_bytes, mime_type="image/png"),
-                    PROMPT,
+                    prompt or PROMPT,
                 ],
             )
             if resp.text:
@@ -190,7 +190,7 @@ def _try_model(model_name: str, img_bytes: bytes, errors: list):
 _working_model = None  # remember the model that worked, to skip failed ones on later pages
 
 
-def extract_page_text(img_bytes: bytes) -> str:
+def extract_page_text(img_bytes: bytes, prompt: str = None) -> str:
     """Send one page image to Gemini. Tries configured models, then auto-discovered
     ones if they were retired (404). Raises an error containing the real reasons."""
     global _working_model
@@ -202,7 +202,7 @@ def extract_page_text(img_bytes: bytes) -> str:
         if model_name in tried:
             continue
         tried.add(model_name)
-        text = _try_model(model_name, img_bytes, errors)
+        text = _try_model(model_name, img_bytes, errors, prompt)
         if text:
             _working_model = model_name
             return text
@@ -212,7 +212,7 @@ def extract_page_text(img_bytes: bytes) -> str:
             if model_name in tried:
                 continue
             tried.add(model_name)
-            text = _try_model(model_name, img_bytes, errors)
+            text = _try_model(model_name, img_bytes, errors, prompt)
             if text:
                 _working_model = model_name
                 return text

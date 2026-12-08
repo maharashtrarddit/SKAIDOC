@@ -11,3 +11,7 @@ openpyxl
 pyhanko
 pypdf
 cryptography
+faster-whisper
+python-docx
+httpx
+yt-dlp>=2025.1.1

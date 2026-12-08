@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from converter import process_pdf_to_word
 from split import router as split_router
+from merger import router as merge_router
 
 app = FastAPI(title="SKAIDOC - AI PDF to Word Converter")
 
@@ -14,9 +15,11 @@ app.add_middleware(
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Output-Count", "X-Conversion-Mode"],
 )
 
 app.include_router(split_router)
+app.include_router(merge_router)
 
 UPLOAD_DIR = "temp_uploads"
 OUTPUT_DIR = "outputs"
@@ -37,16 +40,20 @@ def serve_home():
 
 @app.get("/logo.jpg")
 def serve_logo():
+    if not os.path.exists("logo.jpg"):
+        raise HTTPException(status_code=404, detail="logo.jpg not found")
     return FileResponse("logo.jpg", media_type="image/jpeg")
 
 @app.get("/favicon.png")
 def serve_favicon():
+    if not os.path.exists("favicon.png"):
+        raise HTTPException(status_code=404, detail="favicon.png not found")
     return FileResponse("favicon.png", media_type="image/png")
 
 @app.post("/convert")
-async def convert_pdf(
+def convert_pdf(
     background_tasks: BackgroundTasks, file: UploadFile = File(...)
-):
+):  # plain "def" on purpose: the conversion is slow and blocking, so it must run in a thread
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=400, detail="Only PDF files are supported."

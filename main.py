@@ -54,6 +54,12 @@ def serve_logo():
         raise HTTPException(status_code=404, detail="logo.jpg not found")
     return FileResponse("logo.jpg", media_type="image/jpeg")
 
+@app.get("/logo.png")
+def serve_logo_png():
+    if not os.path.exists("logo.png"):
+        raise HTTPException(status_code=404, detail="logo.png not found")
+    return FileResponse("logo.png", media_type="image/png")
+
 @app.get("/favicon.png")
 def serve_favicon():
     if not os.path.exists("favicon.png"):

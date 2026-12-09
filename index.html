@@ -148,9 +148,53 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 .sct .im{height:112px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#f4f2fb}
 .sct img{max-width:100%;max-height:112px;transition:transform .2s}
 .sct .n{position:absolute;top:12px;left:12px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.sct[draggable=true]{cursor:grab}.sct.dragging{opacity:.35}.sct.dropat{outline:3px solid var(--sky);outline-offset:2px}
-.sct .im .ld{color:var(--muted);font-size:12px}
-.ogtools{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:14px}.ogtools .link{margin-left:0}
+.ogws{position:fixed;inset:0;z-index:900;display:grid;grid-template-columns:minmax(0,1fr) 360px;background:var(--bg);color:var(--ink)}
+.ogws[hidden]{display:none}
+.ogmain{position:relative;min-width:0;min-height:0;display:flex}
+.ogscroll{flex:1;overflow:auto;padding:36px 92px 40px 36px}
+.ogcards{display:flex;flex-wrap:wrap;gap:24px;align-content:flex-start}
+.ogcard{position:relative;width:190px;background:#fff;border:2px solid #cfc4fb;border-radius:10px;padding:10px 10px 8px;text-align:center;cursor:grab;transition:border-color .15s,box-shadow .15s}
+.ogcard:hover,.ogcard:focus-within{border-color:var(--sky);box-shadow:0 8px 22px rgba(70,40,170,.15)}
+.ogcard.dragging{opacity:.35}.ogcard.dropat{outline:3px solid var(--sky);outline-offset:3px}
+.ogcard .im{height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f4f2fb;border-radius:6px}
+.ogcard img{max-width:100%;max-height:100%;box-shadow:0 1px 5px rgba(0,0,0,.18);background:#fff;transition:transform .2s}
+.ogcard .ld{color:var(--muted);font-size:12px}
+.ogcard .num{margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
+.ogtb{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;opacity:0;transition:opacity .15s}
+.ogcard:hover .ogtb,.ogcard:focus-within .ogtb{opacity:1}
+@media (hover:none){.ogtb{opacity:1}}
+.ogtb button{width:32px;height:32px;padding:0;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.28);cursor:pointer;font:inherit;font-size:16px;color:var(--ink)}
+.ogtb button:hover{background:var(--sky-soft)}.ogtb button:disabled{opacity:.35;cursor:default}
+.ogtb button:focus-visible,.ogfb:focus-visible,.oghb:focus-visible,.ogfile button:focus-visible{outline:3px solid #3f22c4;outline-offset:2px}
+.ogfab{position:absolute;top:36px;right:24px;display:flex;flex-direction:column;gap:14px;z-index:2}
+.ogfb{position:relative;width:46px;height:46px;padding:0;border-radius:50%;border:0;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.2);font:inherit;font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center}
+.ogfb:hover{filter:brightness(.96)}.ogfb.add{background:var(--grad);color:#fff}
+.ogbadge{position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+.ogside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.oghead{position:relative;padding:14px 52px;border-bottom:1px solid var(--line);text-align:center}
+.oghead h2{margin:0;font-size:22px;color:var(--ink)}
+.oghb{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;font:inherit;font-size:22px;color:var(--ink)}
+.oghb:hover{background:var(--sky-soft)}
+.ogfiles{padding:18px 16px 0;flex:1;overflow:auto;min-height:0;text-align:left}
+.ogfrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px}
+.ogfrow .link{margin-left:0}
+.ogfile{display:flex;align-items:center;gap:8px;padding:9px 10px;margin-bottom:8px;background:var(--sky-soft);border:1px dashed var(--sky);border-radius:8px;font-size:14px}
+.ogfile .gr{color:var(--sky-dark);font-size:16px;line-height:1}
+.ogfile .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ogfile .mt{color:var(--muted);font-size:12px;white-space:nowrap}
+.ogfile button{width:24px;height:24px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;font:inherit;font-size:18px;line-height:1;color:var(--ink)}
+.ogfile button:hover{background:#fff}
+.ogside .status{padding:8px 16px 0;text-align:left}
+.ogside .bar{margin:10px 16px 0}
+.ogfoot{padding:14px 16px 16px}
+.ogbig{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;padding:20px 24px;font-size:22px}
+@media (max-width:760px){
+  .ogws{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .ogscroll{padding:20px 14px 20px 14px}.ogcards{gap:14px;justify-content:center}.ogcard{width:150px}.ogcard .im{height:176px}
+  .ogfab{top:auto;bottom:14px;right:14px;flex-direction:row-reverse}.ogfb{width:42px;height:42px}
+  .ogside{border-left:0;border-top:1px solid var(--line);max-height:42vh}.oghead{padding:8px 52px}.oghead h2{font-size:18px}
+  .ogfiles{padding-top:10px}.ogbig{padding:15px 20px;font-size:19px}
+}
 .scb{display:flex;justify-content:space-between;margin-top:8px}
 .scb button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font:inherit;color:var(--ink)}
 .scb button:hover{background:#f4f2fb}.scb button:disabled{opacity:.35;cursor:default}
@@ -1235,51 +1279,84 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
     finally { btn.disabled = false; btn.textContent = "Create PDF"; q("bar").classList.remove("on"); }
   };
 })();
-(function () {   // ---- Organize PDF: reorder, rotate and delete pages ----
-  TEXT.organize = ["Organize PDF", "Reorder, rotate and delete pages in your PDF.", "Drag pages to move them, or use the arrow buttons."];
+(function () {   // ---- Organize PDF: full-screen page editor (reorder, rotate, delete, add more PDFs) ----
+  TEXT.organize = ["Organize PDF", "Reorder, rotate and delete pages in your PDF.", "Drag pages to move them. Add more PDFs to combine them."];
   const q = k => $("og" + k), MAXP = 300, WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const PDF_OK = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+
   const sec = document.createElement("section");
   sec.className = "panel"; sec.id = "p-organize"; sec.hidden = true;
   sec.innerHTML = `
     <div class="drop" id="ogdrop">
-      <div id="ogpick"><button class="btn" id="ogchoose" type="button">Select PDF file</button><p class="hint">or drop PDF here</p></div>
-      <p class="hint" id="oginfo" style="display:none"></p>
-      <div class="thumbs" id="ogthumbs"></div>
-      <div class="actions" id="ogactions">
-        <button class="btn" id="oggo" type="button">Organize PDF</button>
-        <div class="ogtools"><button class="link" id="ogreset" type="button">Restore original</button><button class="link" id="ogremove" type="button">Choose another file</button></div>
-      </div>
-      <div class="bar" id="ogbar" aria-hidden="true"><i></i></div>
+      <div id="ogpick"><button class="btn" id="ogchoose" type="button">Select PDF files</button><p class="hint">or drop PDF files here</p></div>
       <div class="status" id="ogstatus" role="status" aria-live="polite"></div>
     </div>
-    <div class="points"><span>Drag pages into a new order</span><span>Rotate or delete pages</span><span>Up to 50 MB per file</span></div>
-    <input type="file" id="oginput" accept="application/pdf,.pdf" hidden>`;
+    <div class="points"><span>Drag pages into a new order</span><span>Rotate or delete pages</span><span>Combine several PDFs</span></div>
+    <input type="file" id="oginput" accept="application/pdf,.pdf" multiple hidden>
+    <input type="file" id="ogadd" accept="application/pdf,.pdf" multiple hidden>`;
   document.querySelector(".stage").appendChild(sec);
 
-  let file = null, pages = [], total = 0, dragFrom = -1, token = 0;   // pages: [{src, rot, img}] in the order shown
-  const say = (m, err) => { q("status").className = "status" + (err ? " err" : ""); q("status").textContent = m || ""; };
-  const clearDl = () => { const d = q("dl"); if (d) d.remove(); q("go").style.display = ""; };
+  const ws = document.createElement("div");
+  ws.className = "ogws"; ws.id = "ogws"; ws.hidden = true;
+  ws.innerHTML = `
+    <div class="ogmain">
+      <div class="ogfab">
+        <button class="ogfb add" id="ogplus" type="button" aria-label="Add more PDF files" title="Add more PDF files">+<span class="ogbadge" id="ogbadge">1</span></button>
+        <button class="ogfb" id="ogsort" type="button" aria-label="Sort pages back into file and page order" title="Sort pages back into file and page order"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4v14M3 14.5L6.5 18 10 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="13" y="11" font-size="9" font-weight="700" fill="currentColor">1</text><text x="14" y="21" font-size="9" font-weight="700" fill="currentColor">9</text></svg></button>
+      </div>
+      <div class="ogscroll"><div class="ogcards" id="ogcards"></div></div>
+    </div>
+    <aside class="ogside" aria-label="Organize PDF">
+      <div class="oghead"><button class="oghb" id="ogback" type="button" aria-label="Close and start over" title="Close and start over">&larr;</button><h2>Organize PDF</h2></div>
+      <div class="ogfiles"><div class="ogfrow"><b>Files:</b><button class="link" id="ogreset" type="button">Reset all</button></div><div id="ogflist"></div></div>
+      <div class="status" id="ogstatus2" role="status" aria-live="polite"></div>
+      <div class="bar" id="ogbar" aria-hidden="true"><i></i></div>
+      <div class="ogfoot" id="ogfoot"><button class="btn ogbig" id="oggo" type="button">Organize <span aria-hidden="true">&#10140;</span></button></div>
+    </aside>`;
+  document.body.appendChild(ws);
 
+  let files = [], pages = [], nextId = 1, dragFrom = -1, token = 0;
+  // files: [{id, file, total, pages:[page]}]   pages (as shown): [{fid, src, rot, img, el}]
+  const say = (m, err) => { ["status", "status2"].forEach(k => { q(k).className = "status" + (err ? " err" : ""); q(k).textContent = m || ""; }); };
+  const clearDl = () => { const d = q("dl"); if (d) d.remove(); q("go").style.display = ""; };
+  const fileOf = id => files.find(f => f.id === id);
+  const fmtN = n => n + " page" + (n === 1 ? "" : "s");
+  const imgHtml = (it, label) => it.img
+    ? `<img alt="${label}" draggable="false" src="${it.img}" style="transform:rotate(${it.rot}deg);${it.rot % 180 ? "max-width:210px;max-height:150px" : ""}">`
+    : `<span class="ld">Loading…</span>`;
+
+  function sync() {   // the editor is shown only while files are loaded and the Organize tab is open
+    const on = files.length > 0 && location.hash === "#organize";
+    ws.hidden = !on; document.body.style.overflow = on ? "hidden" : "";
+  }
   function render() {
-    const box = q("thumbs"), has = file && total > 0;
-    box.classList.toggle("show", !!has); q("actions").classList.toggle("show", !!has);
-    q("pick").style.display = file ? "none" : "";
-    const info = q("info"); info.style.display = file ? "" : "none";
-    info.textContent = file ? file.name + " · " + pages.length + " of " + total + " page" + (total > 1 ? "s" : "") + " kept. Drag a page to move it." : "";
+    sync();
+    q("badge").textContent = files.length;
     q("go").disabled = !pages.length;
-    box.innerHTML = "";
+    const fl = q("flist"); fl.innerHTML = "";
+    files.forEach(f => {
+      const kept = pages.filter(p => p.fid === f.id).length;
+      const d = document.createElement("div"); d.className = "ogfile";
+      d.innerHTML = `<span class="gr" aria-hidden="true">&#8942;&#8942;</span><span class="nm" title=""></span><span class="mt">${kept === f.total ? fmtN(f.total) : kept + " of " + f.total}</span><button type="button" aria-label="Remove file">&times;</button>`;
+      d.querySelector(".nm").textContent = f.file.name; d.querySelector(".nm").title = f.file.name;
+      d.querySelector("button").setAttribute("aria-label", "Remove " + f.file.name);
+      d.querySelector("button").onclick = () => removeFile(f.id);
+      fl.appendChild(d);
+    });
+    const box = q("cards"); box.innerHTML = "";
     pages.forEach((it, i) => {
-      const d = document.createElement("div"); d.className = "sct"; d.draggable = true;
-      const side = it.rot % 180 !== 0;
-      d.innerHTML = `<div class="n">${i + 1}</div><div class="im">${it.img ? `<img alt="Page ${i + 1}" draggable="false" src="${it.img}" style="transform:rotate(${it.rot}deg);${side ? "max-width:104px;max-height:104px" : ""}">` : `<span class="ld">Loading…</span>`}</div>
-        <div class="scb"><button type="button" data-a="l" aria-label="Move page ${i + 1} earlier"${i === 0 ? " disabled" : ""}>&larr;</button><button type="button" data-a="r" aria-label="Rotate page ${i + 1}">&#8635;</button><button type="button" data-a="x" aria-label="Delete page ${i + 1}">&times;</button><button type="button" data-a="n" aria-label="Move page ${i + 1} later"${i === pages.length - 1 ? " disabled" : ""}>&rarr;</button></div>`;
-      d.querySelectorAll("button").forEach(b => b.onclick = () => act(i, b.dataset.a));
+      const f = fileOf(it.fid), label = (files.length > 1 ? f.file.name + ", " : "") + "page " + (it.src + 1);
+      const d = document.createElement("div"); d.className = "ogcard"; d.draggable = true; d.title = label;
+      d.innerHTML = `<div class="ogtb"><button type="button" data-a="l" aria-label="Move page ${i + 1} earlier"${i === 0 ? " disabled" : ""}>&larr;</button><button type="button" data-a="r" aria-label="Rotate page ${i + 1}">&#8635;</button><button type="button" data-a="x" aria-label="Delete page ${i + 1}">&times;</button><button type="button" data-a="n" aria-label="Move page ${i + 1} later"${i === pages.length - 1 ? " disabled" : ""}>&rarr;</button></div>
+        <div class="im">${imgHtml(it, label)}</div><div class="num">${i + 1}</div>`;
+      it.el = d.querySelector(".im");
+      d.querySelectorAll("button").forEach(b => b.onclick = e => { e.stopPropagation(); act(i, b.dataset.a); });
       d.addEventListener("dragstart", e => { dragFrom = i; d.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/x-page", String(i)); });
       d.addEventListener("dragend", () => { dragFrom = -1; d.classList.remove("dragging"); box.querySelectorAll(".dropat").forEach(x => x.classList.remove("dropat")); });
-      d.addEventListener("dragover", e => { if (dragFrom < 0) return; e.preventDefault(); e.stopPropagation(); d.classList.add("dropat"); });
+      d.addEventListener("dragover", e => { if (dragFrom < 0) return; e.preventDefault(); d.classList.add("dropat"); });
       d.addEventListener("dragleave", () => d.classList.remove("dropat"));
       d.addEventListener("drop", e => {
-        if (dragFrom < 0) return; e.preventDefault(); e.stopPropagation();
+        if (dragFrom < 0) return; e.preventDefault();
         const from = dragFrom; dragFrom = -1;
         if (from !== i) { const [m] = pages.splice(from, 1); pages.splice(i, 0, m); clearDl(); say(""); }
         render();
@@ -1293,85 +1370,96 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
     else if (a === "x") pages.splice(i, 1);
     else if (a === "l" && i > 0) [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]];
     else if (a === "n" && i < pages.length - 1) [pages[i + 1], pages[i]] = [pages[i], pages[i + 1]];
-    if (!pages.length) say("All pages were deleted. Press Restore original to get them back.", true);
+    if (!pages.length) say("All pages were deleted. Press Reset all to get them back.", true);
     render();
   }
-  function restore() {
+  const order = (a, b) => files.indexOf(fileOf(a.fid)) - files.indexOf(fileOf(b.fid)) || a.src - b.src;
+  q("sort").onclick = () => { clearDl(); say(""); pages.sort(order); render(); };
+  q("reset").onclick = () => { clearDl(); say(""); pages = files.flatMap(f => f.pages); pages.forEach(p => { p.rot = 0; }); render(); };
+  function removeFile(id) {
     clearDl(); say("");
-    pages = pages.concat(allPages.filter(a => !pages.includes(a))).sort((a, b) => a.src - b.src);
-    pages.forEach(p => { p.rot = 0; });
+    files = files.filter(f => f.id !== id); pages = pages.filter(p => p.fid !== id);
+    if (!files.length) { reset(); return; }
     render();
   }
-  let allPages = [];
   function reset() {
-    token++; file = null; pages = []; allPages = []; total = 0; q("input").value = "";
+    token++; files = []; pages = []; q("input").value = ""; q("add").value = "";
     clearDl(); say(""); render();
   }
 
-  async function load(f) {
-    if (!f) return;
-    if (!(f.type === "application/pdf" || /\.pdf$/i.test(f.name))) { say("Please choose a PDF file.", true); return; }
+  async function addFiles(list) {
+    const arr = [...list]; if (!arr.length) return;
+    const good = arr.filter(PDF_OK);
+    if (!good.length) { say("Please choose PDF files.", true); return; }
     if (!window.pdfjsLib) { say("The PDF viewer could not load. Check your internet connection and reload.", true); return; }
-    reset();
-    const my = token; file = f; say("Reading your PDF…");
-    let doc;
-    try {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER;
-      doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
-    } catch (e) {
-      file = null; render();
-      say(e && e.name === "PasswordException" ? "This PDF is password protected. Unlock it first, then try again." : "This PDF could not be opened. It may be damaged.", true); return;
-    }
-    if (my !== token) return;
-    if (doc.numPages > MAXP) { file = null; render(); say("This PDF has " + doc.numPages + " pages. Organize works with up to " + MAXP + " pages.", true); return; }
-    total = doc.numPages;
-    allPages = Array.from({ length: total }, (_, i) => ({ src: i, rot: 0, img: "" }));
-    pages = allPages.slice(); render();
-    for (let n = 1; n <= total; n++) {
+    clearDl();
+    const my = token; let msg = good.length < arr.length ? "Some files were skipped because they are not PDFs." : "", bad = !!msg;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER;
+    for (const f of good) {
       if (my !== token) return;
-      try {
-        const pg = await doc.getPage(n), vp0 = pg.getViewport({ scale: 1 });
-        const vp = pg.getViewport({ scale: 220 / Math.max(vp0.width, vp0.height) });
-        const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
-        await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-        allPages[n - 1].img = c.toDataURL("image/jpeg", 0.7);
-      } catch (_) { allPages[n - 1].img = ""; }
-      if (n % 6 === 0 || n === total) { if (my === token) { render(); say(n < total ? "Loading pages… " + n + " of " + total : ""); } }
+      say("Reading " + f.name + "…");
+      let doc;
+      try { doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; }
+      catch (e) { msg = e && e.name === "PasswordException" ? f.name + " is password protected. Unlock it first, then add it again." : f.name + " could not be opened. It may be damaged."; bad = true; continue; }
+      if (my !== token) return;
+      if (files.reduce((n, x) => n + x.total, 0) + doc.numPages > MAXP) { msg = "Organize works with up to " + MAXP + " pages at a time. " + f.name + " was not added."; bad = true; continue; }
+      const entry = { id: nextId++, file: f, total: doc.numPages, pages: [] };
+      for (let i = 0; i < entry.total; i++) entry.pages.push({ fid: entry.id, src: i, rot: 0, img: "", el: null });
+      files.push(entry); pages.push(...entry.pages); render();
+      for (let n = 1; n <= entry.total; n++) {
+        if (my !== token) return;
+        const it = entry.pages[n - 1];
+        try {
+          const pg = await doc.getPage(n), v0 = pg.getViewport({ scale: 1 });
+          const vp = pg.getViewport({ scale: 380 / Math.max(v0.width, v0.height) });
+          const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+          await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+          it.img = c.toDataURL("image/jpeg", 0.75);
+        } catch (_) { it.img = ""; }
+        if (it.el && pages.includes(it)) it.el.innerHTML = imgHtml(it, "Page " + (it.src + 1));
+        if (n % 5 === 0) say("Loading " + f.name + "… " + n + " of " + entry.total);
+      }
     }
-    say("");
+    if (my === token) say(msg, bad);
   }
 
   q("choose").onclick = () => q("input").click();
-  q("input").onchange = () => load(q("input").files[0]);
-  q("reset").onclick = restore;
-  q("remove").onclick = reset;
+  q("input").onchange = () => { addFiles(q("input").files); q("input").value = ""; };
+  q("plus").onclick = () => q("add").click();
+  q("add").onchange = () => { addFiles(q("add").files); q("add").value = ""; };
+  q("back").onclick = reset;
+  window.addEventListener("hashchange", sync);
   const dz = q("drop");
-  ["dragenter", "dragover"].forEach(e => dz.addEventListener(e, ev => { if (dragFrom >= 0) return; ev.preventDefault(); dz.classList.add("over"); }));
+  ["dragenter", "dragover"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add("over"); }));
   ["dragleave", "drop"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove("over"); }));
-  dz.addEventListener("drop", ev => { if (ev.dataTransfer.files && ev.dataTransfer.files.length) load(ev.dataTransfer.files[0]); });
+  dz.addEventListener("drop", ev => { if (ev.dataTransfer.files && ev.dataTransfer.files.length) addFiles(ev.dataTransfer.files); });
+  ws.addEventListener("dragover", ev => { if (dragFrom < 0) ev.preventDefault(); });     // dropping a PDF on the editor adds it
+  ws.addEventListener("drop", ev => { if (dragFrom < 0) { ev.preventDefault(); if (ev.dataTransfer.files && ev.dataTransfer.files.length) addFiles(ev.dataTransfer.files); } });
 
   q("go").onclick = async () => {
-    if (!file || !pages.length) return;
-    const btn = q("go"); btn.disabled = true; btn.textContent = "Organizing…";
+    if (!pages.length) return;
+    const used = files.filter(f => pages.some(p => p.fid === f.id)), idx = {};
+    used.forEach((f, n) => { idx[f.id] = n; });
+    const btn = q("go"); btn.disabled = true; btn.firstChild.textContent = "Organizing… ";
     q("bar").classList.add("on"); say("Building your new PDF…");
     try {
       const fd = new FormData();
-      fd.append("file", file, file.name);
-      fd.append("plan", JSON.stringify(pages.map(p => [p.src, p.rot])));
+      used.forEach(f => fd.append("files", f.file, f.file.name));
+      fd.append("plan", JSON.stringify(pages.map(p => [idx[p.fid], p.src, p.rot])));
       const res = await fetch("/organize-pdf", { method: "POST", body: fd });
       if (!res.ok) {
-        let msg = "Could not organize the PDF.";
-        try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j); } catch (_) { msg = "Server error (" + res.status + ")."; }
-        throw new Error(msg);
+        let m = "Could not organize the PDF.";
+        try { const j = await res.json(); m = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j); } catch (_) { m = "Server error (" + res.status + ")."; }
+        throw new Error(m);
       }
-      const name = serverName(res, file.name.replace(/\.pdf$/i, "") + "_organized.pdf"), note = res.headers.get("X-Note") || "";
+      const name = serverName(res, used[0].file.name.replace(/\.pdf$/i, "") + "_organized.pdf"), note = res.headers.get("X-Note") || "";
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement("a");
-      a.id = "ogdl"; a.className = "btn"; a.href = url; a.download = name; a.textContent = "Download PDF";
-      btn.style.display = "none"; q("actions").insertBefore(a, q("actions").firstChild);
+      a.id = "ogdl"; a.className = "btn ogbig"; a.href = url; a.download = name; a.textContent = "Download PDF";
+      btn.style.display = "none"; q("foot").appendChild(a);
       say("Done. " + note); a.click();
     } catch (e) { say("Error: " + e.message, true); }
-    finally { btn.disabled = !pages.length; btn.textContent = "Organize PDF"; q("bar").classList.remove("on"); }
+    finally { btn.disabled = !pages.length; btn.firstChild.textContent = "Organize "; q("bar").classList.remove("on"); }
   };
 })();
 function showTab() {

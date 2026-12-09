@@ -14,6 +14,7 @@ from signpdf import router as sign_router
 from audiodoc import router as audio_router
 from removepages import router as removepages_router
 from scantopdf import router as scantopdf_router
+from extractpages import router as extractpages_router
 
 app = FastAPI(title="SKAIDOC - AI PDF to Word Converter")
 
@@ -34,6 +35,7 @@ app.include_router(sign_router)
 app.include_router(audio_router)
 app.include_router(removepages_router)
 app.include_router(scantopdf_router)
+app.include_router(extractpages_router)
 
 UPLOAD_DIR = "temp_uploads"
 OUTPUT_DIR = "outputs"

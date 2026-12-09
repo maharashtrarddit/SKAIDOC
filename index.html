@@ -91,6 +91,9 @@ nav .menu a[aria-current]{background:var(--sky-soft);border-bottom:0}
 .opts select:focus-visible,.opts input:focus-visible{outline:3px solid #0b5f8f;outline-offset:2px}
 .opts small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+nav a,.ddbtn{white-space:nowrap}
+@media (max-width:1060px){header{gap:20px;padding:0 16px}nav{gap:16px}}
+@media (max-width:900px){header{height:auto;flex-wrap:wrap;padding:8px 16px;gap:2px 16px}nav{width:100%;flex-wrap:wrap;gap:0 18px}nav a,.ddbtn{padding:10px 0}}
 @media (max-width:640px){header{height:auto;flex-wrap:wrap;padding:10px 16px;gap:6px 16px}nav{width:100%;flex-wrap:wrap;gap:0 18px}nav>a,.ddbtn{padding:10px 0}.menu{position:static;box-shadow:none;border:0;padding:0 0 6px 6px;min-width:0}.dd:hover .menu{display:none}.dd.open .menu{display:block}.btn{padding:18px 34px;font-size:19px}}
 .sgbar{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:10px}.sgbar .link{margin-left:0}.sgbar .link:disabled{opacity:.4;cursor:default;text-decoration:none}
 .sgwrap{position:relative;display:inline-block;max-width:100%;border:1px solid var(--line);box-shadow:0 6px 20px rgba(22,40,58,.12);background:#fff;line-height:0;touch-action:none}
@@ -98,12 +101,28 @@ nav .menu a[aria-current]{background:var(--sky-soft);border-bottom:0}
 .sgbox{position:absolute;border:2px dashed var(--sky-dark);background:rgba(42,167,232,.16);cursor:move;display:flex;align-items:center;justify-content:center;color:var(--sky-dark);font-weight:700;font-size:13px;line-height:1;touch-action:none;user-select:none}
 .sgbox i{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:var(--sky-dark);border:2px solid #fff;border-radius:50%;cursor:nwse-resize}
 #sgwork[hidden]{display:none}
+.selrow{display:flex;align-items:center;justify-content:center;gap:14px}
+.drvbtn{display:inline-grid;place-items:center;width:54px;height:54px;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(22,40,58,.12);transition:transform .12s,box-shadow .12s}
+.drvbtn:hover{background:var(--sky-soft)}.drvbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(22,40,58,.12)}
+.drvbtn:disabled{opacity:.55;cursor:wait}.drvbtn svg{width:26px;height:24px}
+.drvbtn.inline{width:38px;height:38px;margin-left:10px;vertical-align:middle}.drvbtn.inline svg{width:20px;height:18px}
+.drvbtn:focus-visible{outline:3px solid #0b5f8f;outline-offset:2px}
 .aumodes{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 auto 26px}
 .aumodes button{font:inherit;font-weight:700;font-size:14px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .aumodes button:hover{background:var(--sky-soft)}.aumodes button.on{background:var(--sky);border-color:var(--sky);color:#fff}
 .aumodes button:focus-visible{outline:3px solid #0b5f8f;outline-offset:2px}
 .btn.recording{background:#d9382c;box-shadow:0 4px 0 #a82a20;animation:recpulse 1.4s ease-in-out infinite}.btn.recording:hover{background:#c8301f}
 @keyframes recpulse{50%{opacity:.82}}
+.stlang{max-width:340px;margin:0 auto 22px;text-align:left}.stlang label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.stlang select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.sttext{display:block;width:100%;min-height:210px;margin:22px 0 0;padding:16px;font:inherit;font-size:18px;line-height:1.6;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;resize:vertical;text-align:left}
+.sttext:focus{outline:3px solid var(--sky-soft);border-color:var(--sky)}
+.stlive{min-height:26px;margin-top:8px;color:var(--muted);font-style:italic;text-align:left;font-size:16px}
+.stquick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 18px}
+.chip{font:inherit;font-weight:700;font-size:15px;min-width:44px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}.chip:hover{background:var(--sky-soft)}
+.stact{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.btn.sm{padding:12px 26px;font-size:16px}.btn.alt{background:#fff;color:var(--sky-dark);box-shadow:0 4px 0 var(--line);border:1px solid var(--line)}.btn.alt:hover{background:var(--sky-soft)}
+.stcount{margin-top:12px;color:var(--muted);font-size:13px;min-height:16px}
 </style>
 </head>
 <body>
@@ -145,6 +164,7 @@ nav .menu a[aria-current]{background:var(--sky-soft);border-bottom:0}
     <a href="#compress" id="t-compress">Compress PDF</a>
     <a href="#sign" id="t-sign">Sign PDF</a>
     <a href="#audio" id="t-audio">Audio to Word</a>
+    <a href="#speech" id="t-speech">Speech to Text</a>
   </nav>
 </header>
 
@@ -414,8 +434,8 @@ const TOOLS = [
     accept: ".mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.webm,.mp4,.mpeg,.mpga,audio/*",
     exts: /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|wma|webm|mp4|mpeg|mpga)$/i,
     bad: "Please choose an audio file (MP3, WAV, M4A, etc.).",
-    text: ["AUDIO to WORD Converter", "Upload a recording, speak into your microphone, or paste a link.", "Works with <b>Marathi, Hindi and English</b>."],
-    opts: [{ name: "language", label: "Spoken language", choices: [["auto", "Detect automatically"], ["mr", "Marathi"], ["hi", "Hindi"], ["en", "English"]] },
+    text: ["AUDIO to WORD Converter", "Upload a recording, speak into your microphone, or paste a link.", "Works with <b>Marathi, Hindi, English and 95+ more languages</b>."],
+    opts: [{ name: "language", label: "Spoken language", choices: [["auto", "Detect automatically"], ["mr", "Marathi"], ["hi", "Hindi"], ["en", "English"], ["af", "Afrikaans"], ["sq", "Albanian"], ["am", "Amharic"], ["ar", "Arabic"], ["hy", "Armenian"], ["as", "Assamese"], ["az", "Azerbaijani"], ["ba", "Bashkir"], ["eu", "Basque"], ["be", "Belarusian"], ["bn", "Bengali"], ["bs", "Bosnian"], ["br", "Breton"], ["bg", "Bulgarian"], ["my", "Burmese"], ["yue", "Cantonese"], ["ca", "Catalan"], ["zh", "Chinese"], ["hr", "Croatian"], ["cs", "Czech"], ["da", "Danish"], ["nl", "Dutch"], ["et", "Estonian"], ["fo", "Faroese"], ["fi", "Finnish"], ["fr", "French"], ["gl", "Galician"], ["ka", "Georgian"], ["de", "German"], ["el", "Greek"], ["gu", "Gujarati"], ["ht", "Haitian Creole"], ["ha", "Hausa"], ["haw", "Hawaiian"], ["he", "Hebrew"], ["hu", "Hungarian"], ["is", "Icelandic"], ["id", "Indonesian"], ["it", "Italian"], ["ja", "Japanese"], ["jw", "Javanese"], ["kn", "Kannada"], ["kk", "Kazakh"], ["km", "Khmer"], ["ko", "Korean"], ["lo", "Lao"], ["la", "Latin"], ["lv", "Latvian"], ["ln", "Lingala"], ["lt", "Lithuanian"], ["lb", "Luxembourgish"], ["mk", "Macedonian"], ["mg", "Malagasy"], ["ms", "Malay"], ["ml", "Malayalam"], ["mt", "Maltese"], ["mi", "Maori"], ["mn", "Mongolian"], ["ne", "Nepali"], ["no", "Norwegian"], ["nn", "Nynorsk"], ["oc", "Occitan"], ["ps", "Pashto"], ["fa", "Persian"], ["pl", "Polish"], ["pt", "Portuguese"], ["pa", "Punjabi"], ["ro", "Romanian"], ["ru", "Russian"], ["sa", "Sanskrit"], ["sr", "Serbian"], ["sn", "Shona"], ["sd", "Sindhi"], ["si", "Sinhala"], ["sk", "Slovak"], ["sl", "Slovenian"], ["so", "Somali"], ["es", "Spanish"], ["su", "Sundanese"], ["sw", "Swahili"], ["sv", "Swedish"], ["tl", "Tagalog"], ["tg", "Tajik"], ["ta", "Tamil"], ["tt", "Tatar"], ["te", "Telugu"], ["th", "Thai"], ["bo", "Tibetan"], ["tr", "Turkish"], ["tk", "Turkmen"], ["uk", "Ukrainian"], ["ur", "Urdu"], ["uz", "Uzbek"], ["vi", "Vietnamese"], ["cy", "Welsh"], ["yi", "Yiddish"], ["yo", "Yoruba"]] },
            { name: "timestamps", label: "Time stamps", choices: [["no", "No: clean text only"], ["yes", "Yes: add [mm:ss] before each paragraph"]] }],
     points: ["Upload, record or paste a link", "Marathi, Hindi and English", "Up to 60 minutes"] }
 ];
@@ -525,7 +545,7 @@ function makeTool(c) {
       id("bar").classList.remove("on");
     }
   };
-  c.api = { setFile, reset, getFile: () => file };   // lets a tool add extra inputs (mic, link)
+  c.api = { setFile, reset, say, getFile: () => file };   // lets a tool add extra inputs (mic, link)
 }
 TOOLS.forEach(makeTool);
 
@@ -753,6 +773,164 @@ const SIGN_URL = "/sign-pdf";
     } catch (e) { say("Error: " + e.message, true); }
     finally { btn.disabled = false; btn.textContent = "Sign PDF"; g("bar").classList.remove("on"); }
   };
+  window.SKAIDOC_SIGN = { setFile, say };
+})();
+
+// ---------------- Speech to Text (live, uses the browser's speech recognition) ----------------
+(function () {
+  const sec = document.createElement("section");
+  sec.className = "panel"; sec.id = "p-speech"; sec.hidden = true;
+  sec.innerHTML = `
+    <div class="drop" id="stdrop">
+      <div class="stlang"><label for="stlang">Spoken language</label>
+        <select id="stlang">
+          <optgroup label="Indian languages"><option value="mr-IN">Marathi (मराठी)</option><option value="hi-IN">Hindi (हिन्दी)</option><option value="en-IN">English (India)</option><option value="gu-IN">Gujarati (ગુજરાતી)</option><option value="bn-IN">Bengali – India (বাংলা)</option><option value="ta-IN">Tamil (தமிழ்)</option><option value="te-IN">Telugu (తెలుగు)</option><option value="kn-IN">Kannada (ಕನ್ನಡ)</option><option value="ml-IN">Malayalam (മലയാളം)</option><option value="pa-Guru-IN">Punjabi (ਪੰਜਾਬੀ)</option><option value="ur-IN">Urdu – India (اردو)</option><option value="ne-NP">Nepali (नेपाली)</option><option value="si-LK">Sinhala (සිංහල)</option></optgroup>
+          <optgroup label="World languages"><option value="af-ZA">Afrikaans</option><option value="sq-AL">Albanian</option><option value="am-ET">Amharic (አማርኛ)</option><option value="ar-SA">Arabic – Saudi Arabia (العربية)</option><option value="ar-EG">Arabic – Egypt</option><option value="ar-AE">Arabic – UAE</option><option value="ar-MA">Arabic – Morocco</option><option value="hy-AM">Armenian (Հայերեն)</option><option value="az-AZ">Azerbaijani</option><option value="eu-ES">Basque</option><option value="bn-BD">Bengali – Bangladesh (বাংলা)</option><option value="bg-BG">Bulgarian (български)</option><option value="my-MM">Burmese (မြန်မာ)</option><option value="ca-ES">Catalan</option><option value="cmn-Hans-CN">Chinese – Mandarin, Simplified (普通话)</option><option value="cmn-Hant-TW">Chinese – Mandarin, Traditional (國語)</option><option value="yue-Hant-HK">Chinese – Cantonese (粵語)</option><option value="hr-HR">Croatian</option><option value="cs-CZ">Czech (čeština)</option><option value="da-DK">Danish</option><option value="nl-NL">Dutch</option><option value="en-AU">English (Australia)</option><option value="en-CA">English (Canada)</option><option value="en-GB">English (UK)</option><option value="en-NZ">English (New Zealand)</option><option value="en-ZA">English (South Africa)</option><option value="en-US">English (US)</option><option value="et-EE">Estonian</option><option value="fil-PH">Filipino</option><option value="fi-FI">Finnish</option><option value="fr-CA">French (Canada)</option><option value="fr-FR">French (France)</option><option value="gl-ES">Galician</option><option value="ka-GE">Georgian (ქართული)</option><option value="de-DE">German</option><option value="el-GR">Greek (Ελληνικά)</option><option value="he-IL">Hebrew (עברית)</option><option value="hu-HU">Hungarian</option><option value="is-IS">Icelandic</option><option value="id-ID">Indonesian</option><option value="it-IT">Italian</option><option value="ja-JP">Japanese (日本語)</option><option value="jv-ID">Javanese</option><option value="kk-KZ">Kazakh</option><option value="km-KH">Khmer (ខ្មែរ)</option><option value="ko-KR">Korean (한국어)</option><option value="lo-LA">Lao (ລາວ)</option><option value="lv-LV">Latvian</option><option value="lt-LT">Lithuanian</option><option value="mk-MK">Macedonian</option><option value="ms-MY">Malay</option><option value="mn-MN">Mongolian</option><option value="nb-NO">Norwegian</option><option value="fa-IR">Persian (فارسی)</option><option value="pl-PL">Polish</option><option value="pt-BR">Portuguese (Brazil)</option><option value="pt-PT">Portuguese (Portugal)</option><option value="ro-RO">Romanian</option><option value="ru-RU">Russian (русский)</option><option value="sr-RS">Serbian</option><option value="sk-SK">Slovak</option><option value="sl-SI">Slovenian</option><option value="es-AR">Spanish (Argentina)</option><option value="es-CO">Spanish (Colombia)</option><option value="es-ES">Spanish (Spain)</option><option value="es-MX">Spanish (Mexico)</option><option value="es-US">Spanish (US)</option><option value="su-ID">Sundanese</option><option value="sw-KE">Swahili</option><option value="sv-SE">Swedish</option><option value="th-TH">Thai (ไทย)</option><option value="tr-TR">Turkish</option><option value="uk-UA">Ukrainian (українська)</option><option value="ur-PK">Urdu – Pakistan (اردو)</option><option value="uz-UZ">Uzbek</option><option value="vi-VN">Vietnamese</option><option value="zu-ZA">Zulu</option></optgroup>
+        </select></div>
+      <button class="btn" id="stmic" type="button">● Start speaking</button>
+      <p class="hint" id="sthint">Click the button, allow the microphone, then start speaking.</p>
+      <textarea class="sttext" id="sttext" rows="9" dir="auto" spellcheck="false" aria-label="Your text" placeholder="Your words will appear here. You can also type or edit the text."></textarea>
+      <div class="stlive" id="stlive" aria-hidden="true"></div>
+      <div class="stquick" id="stquick" aria-label="Add punctuation">
+        <button type="button" class="chip" data-p="stop"></button>
+        <button type="button" class="chip" data-p="comma"></button>
+        <button type="button" class="chip" data-p="q"></button>
+        <button type="button" class="chip" data-p="nl">New line</button>
+      </div>
+      <div class="stact">
+        <button class="btn sm" id="stword" type="button">Download Word</button>
+        <button class="btn sm alt" id="stcopy" type="button">Copy</button>
+        <button class="btn sm alt" id="sttxt" type="button">Download .txt</button>
+        <button class="link" id="stclear" type="button">Clear</button>
+      </div>
+      <div class="stcount" id="stcount"></div>
+      <div class="status" id="ststatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="points"><span>90+ languages and accents</span><span>Free and instant</span><span>Works best in Chrome and Edge</span></div>`;
+  document.querySelector(".stage").appendChild(sec);
+
+  const g = k => $("st" + k);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ta = g("text"), mic = g("mic");
+  let rec = null, listening = false, fatal = false, timer = null;
+  const say = (m, err) => { g("status").className = "status" + (err ? " err" : ""); g("status").textContent = m || ""; };
+  const L = () => g("lang").value;
+  const marks = () => {                      // full stop, comma, question mark for the chosen language
+    const l = L();
+    if (/^(mr|hi|bn|ne|pa)/.test(l)) return { stop: "।", comma: ",", q: "?" };
+    if (/^(ar|ur|fa)/.test(l)) return { stop: ".", comma: "،", q: "؟" };
+    if (/^(cmn|yue|ja)/.test(l)) return { stop: "。", comma: "，", q: "？" };
+    if (/^th/.test(l)) return { stop: "", comma: "", q: "?" };
+    return { stop: ".", comma: ",", q: "?" };
+  };
+  const noSpace = () => /^(cmn|yue|ja|th|lo|km|my)/.test(L());   // these scripts are written without spaces
+
+  function refresh() {
+    const t = ta.value.trim();
+    g("count").textContent = t ? t.split(/\s+/).length + " words" : "";
+    const M = marks();
+    g("quick").querySelectorAll("[data-p]").forEach(b => { const k = b.dataset.p; if (k !== "nl") { b.textContent = M[k]; b.style.display = M[k] ? "" : "none"; } });
+    ta.lang = L().split("-")[0];
+  }
+  function append(text) {
+    text = text.trim(); if (!text) return;
+    const v = ta.value;
+    ta.value = v + (v && !noSpace() && !/\s$/.test(v) ? " " : "") + text;
+    ta.scrollTop = ta.scrollHeight; refresh();
+  }
+  function setUi(on) {
+    listening = on;
+    mic.textContent = on ? "■ Stop" : "● Start speaking";
+    mic.classList.toggle("recording", on);
+    g("hint").textContent = on ? "Listening… speak now." : "Click the button, allow the microphone, then start speaking.";
+    if (!on) g("live").textContent = "";
+  }
+  function begin() {
+    rec = new SR();
+    rec.lang = g("lang").value; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = e => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) append(r[0].transcript); else interim += r[0].transcript;
+      }
+      g("live").textContent = interim;
+    };
+    rec.onerror = e => {
+      const code = e.error;
+      if (code === "no-speech" || code === "aborted") return;           // normal pauses
+      fatal = true;
+      const msg = { "not-allowed": "Microphone access was blocked. Allow the microphone for this site in your browser, then try again.",
+                    "service-not-allowed": "Microphone access was blocked. Allow the microphone for this site in your browser, then try again.",
+                    "audio-capture": "No microphone was found. Connect a microphone and try again.",
+                    "network": "Speech recognition needs an internet connection. Please check yours.",
+                    "language-not-supported": "This browser does not support the chosen language." }[code] || "Speech recognition stopped (" + code + ").";
+      say(msg, true);
+    };
+    rec.onend = () => {                       // Chrome stops after a long silence: keep going until the user presses Stop
+      if (listening && !fatal) { setTimeout(() => { if (listening && !fatal) { try { begin(); } catch (_) { setUi(false); } } }, 250); }
+      else setUi(false);
+    };
+    rec.start();
+  }
+  function start() {
+    if (!SR) { say("This browser does not support live speech recognition. Please use Google Chrome or Microsoft Edge.", true); return; }
+    say(""); fatal = false; setUi(true);
+    try { begin(); } catch (_) { setUi(false); say("Could not start the microphone. Please try again.", true); }
+  }
+  function stop() {
+    if (!listening) return;
+    setUi(false);
+    try { rec && rec.stop(); } catch (_) {}
+  }
+  mic.onclick = () => listening ? stop() : start();
+  g("lang").onchange = () => {
+    try { localStorage.setItem("stlang", g("lang").value); } catch (_) {}
+    refresh();
+    if (listening) { try { rec.abort(); } catch (_) {} }                // onend restarts with the new language
+  };
+  try { const s = localStorage.getItem("stlang"); if (s && [...g("lang").options].some(o => o.value === s)) g("lang").value = s; } catch (_) {}
+
+  g("quick").onclick = e => {
+    const b = e.target.closest("button[data-p]"); if (!b) return;
+    const p = b.dataset.p, v = ta.value.replace(/[ \t]+$/, ""), M = marks();
+    ta.value = p === "nl" ? v + "\n" : v + M[p] + (noSpace() ? "" : " ");
+    ta.focus(); refresh();
+  };
+  ta.addEventListener("input", refresh);
+  g("clear").onclick = () => { ta.value = ""; g("live").textContent = ""; say(""); refresh(); };
+
+  function save(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  g("copy").onclick = async () => {
+    if (!ta.value.trim()) { say("There is no text to copy yet.", true); return; }
+    try { await navigator.clipboard.writeText(ta.value); }
+    catch (_) { ta.select(); document.execCommand("copy"); ta.setSelectionRange(0, 0); }
+    say("Copied.");
+  };
+  g("txt").onclick = () => {
+    if (!ta.value.trim()) { say("There is no text to download yet.", true); return; }
+    save(new Blob(["\ufeff" + ta.value], { type: "text/plain;charset=utf-8" }), "speech-to-text.txt");
+  };
+  g("word").onclick = async () => {
+    if (!ta.value.trim()) { say("There is no text to download yet.", true); return; }
+    const btn = g("word"); btn.disabled = true; say("Making your Word file…");
+    try {
+      const fd = new FormData(); fd.append("text", ta.value); fd.append("title", "Speech to text");
+      const res = await fetch("/text-to-doc", { method: "POST", body: fd });
+      if (!res.ok) throw new Error("Server error (" + res.status + ").");
+      save(await res.blob(), "speech-to-text.docx"); say("Done. Your Word file is downloading.");
+    } catch (e) { say("Error: " + e.message, true); }
+    finally { btn.disabled = false; }
+  };
+  window.addEventListener("hashchange", () => { if (location.hash !== "#speech") stop(); });
+  window.addEventListener("pagehide", stop);
+  if (!SR) say("This browser does not support live speech recognition. Please use Google Chrome or Microsoft Edge.", true);
+  refresh();
 })();
 
 // ---------------- Tabs ----------------
@@ -763,8 +941,9 @@ const TEXT = {
   compress: ["Compress PDF file", "Reduce the file size of your PDF while keeping it readable.", "Great for emailing and uploading scanned documents."]
 };
 TEXT.sign = ["Sign PDF with DSC", "Preview your PDF, choose where to sign, and add your digital signature.", "Uses your .pfx / .p12 certificate."];
+TEXT.speech = ["Speech to TEXT", "Speak into your microphone and watch your words appear as text.", "Works with <b>Marathi, Hindi, English and 80+ more languages</b>."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", audio: "Audio to Word", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const TITLES = { word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
 const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
 
 function setMenu(open) { $("dd").classList.toggle("open", open); $("ddbtn").setAttribute("aria-expanded", open ? "true" : "false"); }
@@ -1024,6 +1203,112 @@ $("ccompress").onclick = async () => {
     $("cbar").classList.remove("on");
   }
 };
+// ---------------- Google Drive: "choose from Drive" button on every upload page ----------------
+(async function () {
+  let cfg = {};
+  try { cfg = await (await fetch("/drive-config", { cache: "no-store" })).json(); } catch (_) { return; }
+  if (!cfg.clientId || !cfg.apiKey) return;            // not set up on the server: show no Drive buttons
+
+  const load = src => new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+  });
+  let ready = null;
+  const init = () => ready || (ready = Promise.all([load("https://accounts.google.com/gsi/client"), load("https://apis.google.com/js/api.js")])
+    .then(() => new Promise(ok => gapi.load("picker", ok))));
+  init().catch(() => { ready = null; });               // start loading Google's scripts early
+
+  let token = null, exp = 0;
+  const getToken = () => new Promise((ok, no) => {
+    if (token && Date.now() < exp) return ok(token);
+    google.accounts.oauth2.initTokenClient({
+      client_id: cfg.clientId, scope: "https://www.googleapis.com/auth/drive.file",
+      callback: r => { if (r.error) return no(new Error(r.error)); token = r.access_token; exp = Date.now() + ((r.expires_in || 3600) - 60) * 1000; ok(token); },
+      error_callback: e => no(new Error((e && e.type) || "popup_closed")),
+    }).requestAccessToken();
+  });
+
+  const pick = (mimes, multiple) => getToken().then(t => new Promise(ok => {
+    const view = new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes(mimes).setIncludeFolders(true).setSelectFolderEnabled(false);
+    const b = new google.picker.PickerBuilder().addView(view).setOAuthToken(t).setDeveloperKey(cfg.apiKey)
+      .setTitle("Select from Google Drive")
+      .setCallback(d => {
+        if (d.action === google.picker.Action.PICKED) ok(d.docs || []);
+        else if (d.action === google.picker.Action.CANCEL) ok([]);
+      });
+    if (cfg.appId) b.setAppId(cfg.appId);
+    if (multiple) b.enableFeature(google.picker.Feature.MULTISELECT_ENABLED);
+    b.build().setVisible(true);
+  }));
+
+  const G = "application/vnd.google-apps.";
+  const EXPORT = {                                      // Google's own formats are exported to Office files
+    [G + "document"]: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx"],
+    [G + "spreadsheet"]: ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx"],
+    [G + "presentation"]: ["application/vnd.openxmlformats-officedocument.presentationml.presentation", ".pptx"],
+  };
+  async function fetchDoc(d) {
+    const t = await getToken(), ex = EXPORT[d.mimeType];
+    let name = d.name, url;
+    if (ex) {
+      url = "https://www.googleapis.com/drive/v3/files/" + d.id + "/export?mimeType=" + encodeURIComponent(ex[0]);
+      if (!name.toLowerCase().endsWith(ex[1])) name += ex[1];
+    } else url = "https://www.googleapis.com/drive/v3/files/" + d.id + "?alt=media";
+    const r = await fetch(url, { headers: { Authorization: "Bearer " + t } });
+    if (!r.ok) throw new Error(ex && r.status === 403 ? "“" + d.name + "” is too large to export from Google Drive." : "Could not download “" + d.name + "” from Google Drive.");
+    const blob = await r.blob();
+    return new File([blob], name, { type: blob.type || d.mimeType });
+  }
+  const friendly = e => {
+    const m = String((e && e.message) || e);
+    if (/popup_closed|access_denied/.test(m)) return "Google sign-in was cancelled.";
+    if (/popup_failed/.test(m)) return "Please allow pop-ups for this site, then try again.";
+    return /Drive|large/.test(m) ? m : "Could not connect to Google Drive. Please try again.";
+  };
+
+  const ICON = '<svg viewBox="0 0 87.3 78" width="20" height="18" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0-1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.5l5.85 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>';
+  function attach(host, o) {
+    if (!host) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "drvbtn";
+    b.title = "Choose from Google Drive"; b.setAttribute("aria-label", "Choose from Google Drive");
+    b.innerHTML = ICON;
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        await init();
+        const docs = await pick(o.mimes, !!o.multiple);
+        if (!docs.length) return;
+        o.say("Getting your file from Google Drive…");
+        const files = await Promise.all(docs.map(fetchDoc));
+        o.say("");
+        o.onFiles(files);
+      } catch (e) { o.say(friendly(e), true); }
+      finally { b.disabled = false; }
+    };
+    const main = host.querySelector(".btn");
+    if (main) {                                          // small round icon right beside the big button
+      const wrap = document.createElement("div"); wrap.className = "selrow";
+      main.parentNode.insertBefore(wrap, main); wrap.appendChild(main); wrap.appendChild(b);
+    } else { b.classList.add("inline"); host.appendChild(b); }
+  }
+
+  const PDF = "application/pdf";
+  const WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,application/vnd.oasis.opendocument.text,application/rtf,text/rtf," + G + "document";
+  const PPT = "application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.presentationml.slideshow,application/vnd.ms-powerpoint,application/vnd.oasis.opendocument.presentation," + G + "presentation";
+  const XLS = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.oasis.opendocument.spreadsheet,text/csv," + G + "spreadsheet";
+  const IMG = "image/jpeg,image/png,image/gif,image/bmp,image/webp,image/tiff";
+  const AUD = "audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,application/ogg,audio/opus,audio/webm,audio/flac,audio/x-ms-wma,video/mp4,video/webm";
+
+  // the main "PDF to Word" page and the Merge / Split / Compress / Sign pages
+  attach($("pick"), { mimes: PDF, say: setStatus, onFiles: f => setFile(f[0]) });
+  attach($("mpick"), { mimes: PDF, multiple: true, say: mStatus, onFiles: addFiles });
+  attach($("madd"), { mimes: PDF, multiple: true, say: mStatus, onFiles: addFiles });
+  attach($("spick"), { mimes: PDF, say: sStatus, onFiles: f => setSplitFile(f[0]) });
+  attach($("cpick"), { mimes: PDF, say: cStatus, onFiles: f => setCompressFile(f[0]) });
+  if (window.SKAIDOC_SIGN) attach($("sgpick"), { mimes: PDF, say: window.SKAIDOC_SIGN.say, onFiles: f => window.SKAIDOC_SIGN.setFile(f[0]) });
+  // every tool built from the factory (PDF to PPT/Excel/Image, JPG/Word/PowerPoint/Excel to PDF, Audio)
+  const BY_KEY = { jpgpdf: IMG, wordpdf: WORD, pptpdf: PPT, xlpdf: XLS, audio: AUD };
+  TOOLS.forEach(c => attach($(c.p + "pick"), { mimes: BY_KEY[c.key] || PDF, say: c.api.say, onFiles: f => c.api.setFile(f[0]) }));
+})();
 </script>
 </body>
 </html>

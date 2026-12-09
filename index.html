@@ -21,7 +21,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari",system-ui,sans-serif;background:var(--bg) linear-gradient(165deg,#f9f3ff 0%,#f1f2ff 48%,#eaf8ff 100%) fixed;color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
-header{position:relative;background:#fff;border-bottom:1px solid var(--line);padding:0 28px;height:64px;display:flex;align-items:center;gap:36px}
+header{position:relative;z-index:950;background:#fff;border-bottom:1px solid var(--line);padding:0 28px;height:64px;display:flex;align-items:center;gap:36px}
 .logo{font-weight:800;font-size:26px;letter-spacing:-.5px;color:var(--ink);text-decoration:none}
 .logo{display:flex;align-items:center}
 .logo img{display:block;height:40px;width:auto;max-width:100%}
@@ -1325,9 +1325,13 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
     ? `<img alt="${label}" draggable="false" src="${it.img}" style="transform:rotate(${it.rot}deg);${it.rot % 180 ? "max-width:210px;max-height:150px" : ""}">`
     : `<span class="ld">Loading…</span>`;
 
-  function sync() {   // the editor is shown only while files are loaded and the Organize tab is open
+  const hdr = document.querySelector("header");
+  function place() { ws.style.top = (hdr ? Math.max(0, Math.round(hdr.getBoundingClientRect().bottom)) : 0) + "px"; }
+  function sync() {   // the editor is shown only while files are loaded and the Organize tab is open, below the menu bar
     const on = files.length > 0 && location.hash === "#organize";
+    if (on && ws.hidden) window.scrollTo(0, 0);
     ws.hidden = !on; document.body.style.overflow = on ? "hidden" : "";
+    if (on) place();
   }
   function render() {
     sync();
@@ -1429,6 +1433,7 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
   q("add").onchange = () => { addFiles(q("add").files); q("add").value = ""; };
   q("back").onclick = reset;
   window.addEventListener("hashchange", sync);
+  window.addEventListener("resize", () => { if (!ws.hidden) place(); });
   const dz = q("drop");
   ["dragenter", "dragover"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add("over"); }));
   ["dragleave", "drop"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove("over"); }));

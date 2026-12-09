@@ -444,9 +444,6 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
       <span>Never returns a bigger file</span>
     </div>
   </section>
-  <section class="panel" id="p-unlock" hidden>
-    <div class="drop"><p class="hint" style="font-size:18px;margin:8px 0">Unlock PDF is coming soon.</p></div>
-  </section>
   <section class="panel" id="p-redact" hidden>
     <div class="drop"><p class="hint" style="font-size:18px;margin:8px 0">Redact PDF is coming soon.</p></div>
   </section>
@@ -604,7 +601,12 @@ const TOOLS = [
            { name: "confirm", label: "Type the password again", type: "password", required: true, local: true, max: 40, placeholder: "Repeat the password" },
            { name: "restrict", label: "Permissions", choices: [["no", "Password to open only"], ["yes", "Password to open, and block copying and editing"]] }],
     validate: v => v("password") !== v("confirm") ? "The two passwords do not match." : (v("password").length < 4 ? "Please use at least 4 characters." : ""),
-    points: ["AES-256 encryption", "Optionally block copying and editing", "Up to 50 MB per file"] }
+    points: ["AES-256 encryption", "Optionally block copying and editing", "Up to 50 MB per file"] },
+  { key: "unlock", p: "ul", url: "/unlock-pdf", go: "Unlock PDF", busy: "Unlocking…", dl: "Download unlocked PDF", ext: ".pdf",
+    work: "Unlocking your PDF…",
+    text: ["Unlock PDF", "Remove the password from a protected PDF.", "You need to know the password to unlock it."],
+    opts: [{ name: "password", label: "Password of the PDF", type: "password", required: true, max: 40, placeholder: "Type the password", hint: "The password you type when you open the file." }],
+    points: ["Removes the open-password", "Your original file is not changed", "Up to 50 MB per file"] }
 ];
 
 function serverName(res, fallback) {
@@ -1112,7 +1114,6 @@ const TEXT = {
 };
 TEXT.sign = ["Sign PDF with DSC", "Preview your PDF, choose where to sign, and add your digital signature.", "Uses your .pfx / .p12 certificate."];
 TEXT.speech = ["Speech to TEXT", "Speak into your microphone and watch your words appear as text.", "Works with <b>Marathi, Hindi, English and 80+ more languages</b>."];
-TEXT.unlock = ["Unlock PDF", "Remove the password from a protected PDF.", "Coming soon."];
 TEXT.redact = ["Redact PDF", "Permanently black out sensitive text and images.", "Coming soon."];
 TEXT.compare = ["Compare PDF", "See the differences between two PDF files.", "Coming soon."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });

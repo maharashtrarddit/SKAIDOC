@@ -159,12 +159,12 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 .ogcard .im{height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f4f2fb;border-radius:6px}
 .ogcard img{max-width:100%;max-height:100%;box-shadow:0 1px 5px rgba(0,0,0,.18);background:#fff;transition:transform .2s}
 .ogcard .ld{color:var(--muted);font-size:12px}
-.ogcard .num{margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
-.ogtb{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;opacity:0;transition:opacity .15s}
-.ogcard:hover .ogtb,.ogcard:focus-within .ogtb{opacity:1}
-@media (hover:none){.ogtb{opacity:1}}
-.ogtb button{width:32px;height:32px;padding:0;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.28);cursor:pointer;font:inherit;font-size:16px;color:var(--ink)}
-.ogtb button:hover{background:var(--sky-soft)}.ogtb button:disabled{opacity:.35;cursor:default}
+.ogcard .num{display:inline-block;min-width:26px;padding:2px 10px;margin:0 0 8px;border-radius:12px;background:var(--sky-soft);color:var(--sky-dark);font-size:13px;font-weight:800;line-height:20px}
+.ogtb{display:flex;justify-content:space-between;gap:6px;margin-top:10px}
+.ogtb button{flex:1 1 0;min-width:0;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.ogtb button svg{width:18px;height:18px;display:block}
+.ogtb button:hover{background:var(--sky-soft);border-color:var(--sky)}.ogtb button:disabled{opacity:.35;cursor:default;background:#fff;border-color:var(--line)}
+.ogtb button.del:hover{background:#fdeceb;border-color:var(--error);color:var(--error)}
 .ogtb button:focus-visible,.ogfb:focus-visible,.oghb:focus-visible,.ogfile button:focus-visible{outline:3px solid #3f22c4;outline-offset:2px}
 .ogfab{position:absolute;top:36px;right:24px;display:flex;flex-direction:column;gap:14px;z-index:2}
 .ogfb{position:relative;width:46px;height:46px;padding:0;border-radius:50%;border:0;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.2);font:inherit;font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center}
@@ -190,7 +190,7 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 .ogbig{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;padding:20px 24px;font-size:22px}
 @media (max-width:760px){
   .ogws{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-  .ogscroll{padding:20px 14px 20px 14px}.ogcards{gap:14px;justify-content:center}.ogcard{width:150px}.ogcard .im{height:176px}
+  .ogscroll{padding:20px 14px 20px 14px}.ogcards{gap:14px;justify-content:center}.ogcard{width:150px}.ogcard .im{height:176px}.ogtb{gap:4px}.ogtb button{height:32px}
   .ogfab{top:auto;bottom:14px;right:14px;flex-direction:row-reverse}.ogfb{width:42px;height:42px}
   .ogside{border-left:0;border-top:1px solid var(--line);max-height:42vh}.oghead{padding:8px 52px}.oghead h2{font-size:18px}
   .ogfiles{padding-top:10px}.ogbig{padding:15px 20px;font-size:19px}
@@ -1322,8 +1322,26 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
   const fileOf = id => files.find(f => f.id === id);
   const fmtN = n => n + " page" + (n === 1 ? "" : "s");
   const imgHtml = (it, label) => it.img
-    ? `<img alt="${label}" draggable="false" src="${it.img}" style="transform:rotate(${it.rot}deg);${it.rot % 180 ? "max-width:210px;max-height:150px" : ""}">`
+    ? `<img alt="${label}" draggable="false" src="${it.img}" style="transform:rotate(${it.rot}deg)">`
     : `<span class="ld">Loading…</span>`;
+  // Size the picture so the turned page always fits its box, whatever the page shape and turn.
+  function fit(it) {
+    const img = it.el && it.el.querySelector("img"); if (!img || !it.w) return;
+    const mob = window.matchMedia && matchMedia("(max-width:760px)").matches;
+    const cw = (it.el.clientWidth || (mob ? 126 : 166)) - 8, ch = (it.el.clientHeight || (mob ? 176 : 220)) - 8;
+    const side = it.rot % 180 !== 0, vw = side ? it.h : it.w, vh = side ? it.w : it.h;
+    const k = Math.min(cw / vw, ch / vh, 1);
+    img.style.maxWidth = "none"; img.style.maxHeight = "none";
+    img.style.width = Math.round(it.w * k) + "px"; img.style.height = Math.round(it.h * k) + "px";
+    img.style.transform = "rotate(" + it.rot + "deg)";
+  }
+  const SV = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const ICON = {
+    l: SV('<path d="M15 5l-7 7 7 7"/>'),
+    r: SV('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>'),
+    x: SV('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5"/>'),
+    n: SV('<path d="M9 5l7 7-7 7"/>')
+  };
 
   const hdr = document.querySelector("header");
   function place() { ws.style.top = (hdr ? Math.max(0, Math.round(hdr.getBoundingClientRect().bottom)) : 0) + "px"; }
@@ -1351,8 +1369,9 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
     pages.forEach((it, i) => {
       const f = fileOf(it.fid), label = (files.length > 1 ? f.file.name + ", " : "") + "page " + (it.src + 1);
       const d = document.createElement("div"); d.className = "ogcard"; d.draggable = true; d.title = label;
-      d.innerHTML = `<div class="ogtb"><button type="button" data-a="l" aria-label="Move page ${i + 1} earlier"${i === 0 ? " disabled" : ""}>&larr;</button><button type="button" data-a="r" aria-label="Rotate page ${i + 1}">&#8635;</button><button type="button" data-a="x" aria-label="Delete page ${i + 1}">&times;</button><button type="button" data-a="n" aria-label="Move page ${i + 1} later"${i === pages.length - 1 ? " disabled" : ""}>&rarr;</button></div>
-        <div class="im">${imgHtml(it, label)}</div><div class="num">${i + 1}</div>`;
+      d.innerHTML = `<div class="num">${i + 1}</div>
+        <div class="im">${imgHtml(it, label)}</div>
+        <div class="ogtb"><button type="button" data-a="l" title="Move earlier" aria-label="Move page ${i + 1} earlier"${i === 0 ? " disabled" : ""}>${ICON.l}</button><button type="button" data-a="r" title="Rotate" aria-label="Rotate page ${i + 1}">${ICON.r}</button><button type="button" class="del" data-a="x" title="Delete" aria-label="Delete page ${i + 1}">${ICON.x}</button><button type="button" data-a="n" title="Move later" aria-label="Move page ${i + 1} later"${i === pages.length - 1 ? " disabled" : ""}>${ICON.n}</button></div>`;
       it.el = d.querySelector(".im");
       d.querySelectorAll("button").forEach(b => b.onclick = e => { e.stopPropagation(); act(i, b.dataset.a); });
       d.addEventListener("dragstart", e => { dragFrom = i; d.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/x-page", String(i)); });
@@ -1367,6 +1386,7 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
       });
       box.appendChild(d);
     });
+    pages.forEach(fit);
   }
   function act(i, a) {
     clearDl(); say("");
@@ -1418,9 +1438,9 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
           const vp = pg.getViewport({ scale: 380 / Math.max(v0.width, v0.height) });
           const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
           await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-          it.img = c.toDataURL("image/jpeg", 0.75);
+          it.img = c.toDataURL("image/jpeg", 0.75); it.w = c.width; it.h = c.height;
         } catch (_) { it.img = ""; }
-        if (it.el && pages.includes(it)) it.el.innerHTML = imgHtml(it, "Page " + (it.src + 1));
+        if (it.el && pages.includes(it)) { it.el.innerHTML = imgHtml(it, "Page " + (it.src + 1)); fit(it); }
         if (n % 5 === 0) say("Loading " + f.name + "… " + n + " of " + entry.total);
       }
     }
@@ -1433,7 +1453,7 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
   q("add").onchange = () => { addFiles(q("add").files); q("add").value = ""; };
   q("back").onclick = reset;
   window.addEventListener("hashchange", sync);
-  window.addEventListener("resize", () => { if (!ws.hidden) place(); });
+  window.addEventListener("resize", () => { if (!ws.hidden) { place(); pages.forEach(fit); } });
   const dz = q("drop");
   ["dragenter", "dragover"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add("over"); }));
   ["dragleave", "drop"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove("over"); }));
@@ -1463,7 +1483,9 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
       a.id = "ogdl"; a.className = "btn ogbig"; a.href = url; a.download = name; a.textContent = "Download PDF";
       btn.style.display = "none"; q("foot").appendChild(a);
       say("Done. " + note); a.click();
-    } catch (e) { say("Error: " + e.message, true); }
+    } catch (e) {
+      say(e instanceof TypeError ? "Could not reach the server. Check that it is running (restart it after adding organizepdf.py), then try again. If it keeps failing, look for an error in the server window." : "Error: " + e.message, true);
+    }
     finally { btn.disabled = !pages.length; btn.firstChild.textContent = "Organize "; q("bar").classList.remove("on"); }
   };
 })();

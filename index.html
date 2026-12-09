@@ -134,6 +134,17 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 #ddmenu2{left:auto;right:0;min-width:0;grid-template-columns:repeat(4,auto);gap:0 26px;padding:10px 16px}
 .dd.open #ddmenu2{display:grid}
 @media (hover:hover){.dd:hover #ddmenu2{display:grid}}
+.scrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.thumbs{display:none;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin:20px 0 4px;text-align:left}
+.thumbs.show{display:grid}
+.sct{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.sct .im{height:112px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#f4f2fb}
+.sct img{max-width:100%;max-height:112px;transition:transform .2s}
+.sct .n{position:absolute;top:12px;left:12px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.scb{display:flex;justify-content:space-between;margin-top:8px}
+.scb button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font:inherit;color:var(--ink)}
+.scb button:hover{background:#f4f2fb}.scb button:disabled{opacity:.35;cursor:default}
+.scb button:focus-visible{outline:3px solid #3f22c4;outline-offset:2px}
 #ddmenu2 .mh:not(:first-child){margin-top:0;border-top:0}
 @media (max-width:1100px){#ddmenu2{grid-template-columns:repeat(2,auto)}}
 @media (max-width:640px){#ddmenu2{grid-template-columns:1fr;gap:0}}
@@ -1041,7 +1052,7 @@ TEXT.protect = ["Protect PDF", "Add a password to keep your PDF private.", "Comi
 TEXT.redact = ["Redact PDF", "Permanently black out sensitive text and images.", "Coming soon."];
 TEXT.compare = ["Compare PDF", "See the differences between two PDF files.", "Coming soon."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { remove: "Remove pages", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const TITLES = { scan: "Scan to PDF", remove: "Remove pages", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
 const SECURITY = ["unlock", "protect", "sign", "redact", "compare"];
 const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
 
@@ -1053,7 +1064,7 @@ DDS.forEach(([d, b]) => { $(b).onclick = e => { e.stopPropagation(); setMenu(!$(
 document.addEventListener("click", e => { if (!DDS.some(([d]) => $(d).contains(e.target))) setMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = DDS.find(([d]) => $(d).classList.contains("open")); if (o) { setMenu(false); $(o[1]).focus(); } } });
 
-const PH = { rotate: ["Rotate PDF", "Turn pages the right way up."], pagenum: ["Add page numbers", "Number every page of your PDF."], watermark: ["Add watermark", "Stamp text or a logo on every page."], crop: ["Crop PDF", "Trim the margins of your pages."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], extract: ["Extract pages", "Pull selected pages out into a new PDF."], organize: ["Organize PDF", "Reorder, rotate and delete pages in your PDF."], scan: ["Scan to PDF", "Turn photos of documents into a clean PDF."], repair: ["Repair PDF", "Recover data from a damaged or corrupted PDF."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
+const PH = { rotate: ["Rotate PDF", "Turn pages the right way up."], pagenum: ["Add page numbers", "Number every page of your PDF."], watermark: ["Add watermark", "Stamp text or a logo on every page."], crop: ["Crop PDF", "Trim the margins of your pages."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], extract: ["Extract pages", "Pull selected pages out into a new PDF."], organize: ["Organize PDF", "Reorder, rotate and delete pages in your PDF."], repair: ["Repair PDF", "Recover data from a damaged or corrupted PDF."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
 Object.keys(PH).forEach(k => {
   TEXT[k] = [PH[k][0], PH[k][1], "Coming soon."]; TITLES[k] = PH[k][0];
   const sec = document.createElement("section"); sec.className = "panel"; sec.id = "p-" + k; sec.hidden = true;
@@ -1061,6 +1072,103 @@ Object.keys(PH).forEach(k => {
   document.querySelector(".stage").appendChild(sec);
 });
 const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge", "split", "compress", "remove", "extract", "organize", "scan", "repair", "ocr"];
+
+(function () {   // ---- Scan to PDF: photos in, one clean PDF out ----
+  TEXT.scan = ["Scan to PDF", "Turn photos of paper documents into a clean PDF.", "Take a photo with your phone or choose pictures, put them in order and download one PDF."];
+  const q = k => $("sc" + k), MAXN = 30;
+  const sec = document.createElement("section");
+  sec.className = "panel"; sec.id = "p-scan"; sec.hidden = true;
+  sec.innerHTML = `
+    <div class="drop" id="scdrop">
+      <div class="scrow"><button class="btn" id="scchoose" type="button">Select images</button><button class="btn" id="sccam" type="button">Take photo</button></div>
+      <p class="hint" id="schint">or drop pictures here (JPG, PNG, WEBP)</p>
+      <div class="thumbs" id="scthumbs"></div>
+      <div class="opts" id="scopts">
+        <label>Scan style<select id="scfilter"><option value="enhanced" selected>Enhanced: clean white paper, even light</option><option value="bw">Black and white: sharp text, small file</option><option value="original">Original: keep the photo as it is</option></select></label>
+        <label>Page size<select id="scsize"><option value="a4" selected>A4 page</option><option value="fit">Fit to each picture</option></select></label>
+      </div>
+      <div class="actions" id="scactions"><button class="btn" id="scgo" type="button">Create PDF</button></div>
+      <div class="bar" id="scbar" aria-hidden="true"><i></i></div>
+      <div class="status" id="scstatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="points"><span>Evens out shadows and lighting</span><span>Reorder and rotate pages</span><span>Up to 30 pictures</span></div>
+    <input type="file" id="scinput" accept="image/*" multiple hidden>
+    <input type="file" id="sccaminput" accept="image/*" capture="environment" hidden>`;
+  document.querySelector(".stage").appendChild(sec);
+
+  let items = [];
+  const say = (m, err) => { q("status").className = "status" + (err ? " err" : ""); q("status").textContent = m || ""; };
+  const clearDl = () => { const d = q("dl"); if (d) d.remove(); q("go").style.display = ""; };
+  const isImg = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|bmp|gif|tiff?|heic|heif)$/i.test(f.name);
+
+  function render() {
+    const box = q("thumbs"), has = items.length > 0;
+    box.classList.toggle("show", has);
+    ["opts", "actions"].forEach(k => q(k).classList.toggle("show", has));
+    q("hint").textContent = has ? items.length + " page" + (items.length > 1 ? "s" : "") + ". Add more pictures any time." : "or drop pictures here (JPG, PNG, WEBP)";
+    box.innerHTML = "";
+    items.forEach((it, i) => {
+      const d = document.createElement("div"); d.className = "sct";
+      const side = it.rot % 180 !== 0;
+      d.innerHTML = `<div class="n">${i + 1}</div><div class="im"><img alt="Page ${i + 1}" src="${it.url}" style="transform:rotate(${it.rot}deg);${side ? "max-width:104px;max-height:104px" : ""}"></div>
+        <div class="scb"><button type="button" data-a="l" aria-label="Move page ${i + 1} earlier"${i === 0 ? " disabled" : ""}>&larr;</button><button type="button" data-a="r" aria-label="Rotate page ${i + 1}">&#8635;</button><button type="button" data-a="x" aria-label="Remove page ${i + 1}">&times;</button><button type="button" data-a="n" aria-label="Move page ${i + 1} later"${i === items.length - 1 ? " disabled" : ""}>&rarr;</button></div>`;
+      d.querySelectorAll("button").forEach(b => b.onclick = () => act(i, b.dataset.a));
+      box.appendChild(d);
+    });
+  }
+  function act(i, a) {
+    clearDl(); say("");
+    if (a === "r") items[i].rot = (items[i].rot + 90) % 360;
+    else if (a === "x") { URL.revokeObjectURL(items[i].url); items.splice(i, 1); }
+    else if (a === "l" && i > 0) [items[i - 1], items[i]] = [items[i], items[i - 1]];
+    else if (a === "n" && i < items.length - 1) [items[i + 1], items[i]] = [items[i], items[i + 1]];
+    render();
+  }
+  function add(list) {
+    const files = [...list]; if (!files.length) return;
+    const good = files.filter(isImg);
+    if (!good.length) { say("Please choose pictures (JPG, PNG or WEBP).", true); return; }
+    let msg = good.length < files.length ? "Some files were skipped because they are not pictures." : "";
+    const room = MAXN - items.length;
+    if (good.length > room) { msg = "You can scan up to " + MAXN + " pictures at a time."; }
+    good.slice(0, Math.max(0, room)).forEach(f => items.push({ file: f, url: URL.createObjectURL(f), rot: 0 }));
+    clearDl(); say(msg, !!msg); render();
+  }
+  q("choose").onclick = () => q("input").click();
+  q("cam").onclick = () => q("caminput").click();
+  q("input").onchange = () => { add(q("input").files); q("input").value = ""; };
+  q("caminput").onchange = () => { add(q("caminput").files); q("caminput").value = ""; };
+  ["filter", "size"].forEach(k => q(k).onchange = clearDl);
+  const dz = q("drop");
+  ["dragenter", "dragover"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", ev => add(ev.dataTransfer.files));
+
+  q("go").onclick = async () => {
+    if (!items.length) return;
+    const btn = q("go"); btn.disabled = true; btn.textContent = "Creating…";
+    q("bar").classList.add("on"); say("Creating your PDF…");
+    try {
+      const fd = new FormData();
+      items.forEach(it => fd.append("files", it.file, it.file.name));
+      fd.append("rotations", JSON.stringify(items.map(it => it.rot)));
+      fd.append("filter", q("filter").value); fd.append("size", q("size").value);
+      const res = await fetch("/scan-to-pdf", { method: "POST", body: fd });
+      if (!res.ok) {
+        let msg = "Could not create the PDF.";
+        try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j); } catch (_) { msg = "Server error (" + res.status + ")."; }
+        throw new Error(msg);
+      }
+      const name = serverName(res, "scan.pdf"), note = res.headers.get("X-Note") || "";
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.id = "scdl"; a.className = "btn"; a.href = url; a.download = name; a.textContent = "Download PDF";
+      btn.style.display = "none"; q("actions").appendChild(a);
+      say("Done. " + note); a.click();
+    } catch (e) { say("Error: " + e.message, true); }
+    finally { btn.disabled = false; btn.textContent = "Create PDF"; q("bar").classList.remove("on"); }
+  };
+})();
 function showTab() {
   const h = location.hash.slice(1);
   const m = TITLES[h] ? h : "word";

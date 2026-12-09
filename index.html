@@ -548,7 +548,11 @@ const TOOLS = [
   { key: "remove", p: "rm", url: "/remove-pages", go: "Remove pages", busy: "Removing…", dl: "Download PDF",
     text: ["Remove PDF Pages", "Delete the pages you don’t need from your PDF.", "Type the page numbers you want to delete, like <b>2, 5-7</b>."],
     opts: [{ name: "pages", label: "Pages to remove", type: "text", required: true, placeholder: "For example: 1, 3, 5-7", hint: "Use commas between pages and a dash for a range. Type “last” for the last page." }],
-    points: ["Remove single pages or ranges", "The other pages stay untouched", "Up to 50 MB per file"] }
+    points: ["Remove single pages or ranges", "The other pages stay untouched", "Up to 50 MB per file"] },
+  { key: "extract", p: "ex", url: "/extract-pages", go: "Extract pages", busy: "Extracting…", dl: "Download PDF", ext: ".pdf",
+    text: ["Extract PDF Pages", "Pull the pages you want out of your PDF into a new, smaller PDF.", "Type the page numbers you want to keep, like <b>2, 5-7</b>."],
+    opts: [{ name: "pages", label: "Pages to extract", type: "text", required: true, placeholder: "For example: 1, 3, 5-7", hint: "Use commas between pages and a dash for a range. Type “last” for the last page. Pages come out in the order you type them." }],
+    points: ["Extract single pages or ranges", "Your original file is not changed", "Up to 50 MB per file"] }
 ];
 
 function serverName(res, fallback) {
@@ -1059,7 +1063,7 @@ TEXT.protect = ["Protect PDF", "Add a password to keep your PDF private.", "Comi
 TEXT.redact = ["Redact PDF", "Permanently black out sensitive text and images.", "Coming soon."];
 TEXT.compare = ["Compare PDF", "See the differences between two PDF files.", "Coming soon."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { scan: "Scan to PDF", remove: "Remove pages", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const TITLES = { scan: "Scan to PDF", remove: "Remove pages", extract: "Extract pages", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
 const SECURITY = ["unlock", "protect", "sign", "redact", "compare"];
 const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
 
@@ -1071,7 +1075,7 @@ DDS.forEach(([d, b]) => { $(b).onclick = e => { e.stopPropagation(); setMenu(!$(
 document.addEventListener("click", e => { if (!DDS.some(([d]) => $(d).contains(e.target))) setMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = DDS.find(([d]) => $(d).classList.contains("open")); if (o) { setMenu(false); $(o[1]).focus(); } } });
 
-const PH = { rotate: ["Rotate PDF", "Turn pages the right way up."], pagenum: ["Add page numbers", "Number every page of your PDF."], watermark: ["Add watermark", "Stamp text or a logo on every page."], crop: ["Crop PDF", "Trim the margins of your pages."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], extract: ["Extract pages", "Pull selected pages out into a new PDF."], organize: ["Organize PDF", "Reorder, rotate and delete pages in your PDF."], repair: ["Repair PDF", "Recover data from a damaged or corrupted PDF."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
+const PH = { rotate: ["Rotate PDF", "Turn pages the right way up."], pagenum: ["Add page numbers", "Number every page of your PDF."], watermark: ["Add watermark", "Stamp text or a logo on every page."], crop: ["Crop PDF", "Trim the margins of your pages."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], organize: ["Organize PDF", "Reorder, rotate and delete pages in your PDF."], repair: ["Repair PDF", "Recover data from a damaged or corrupted PDF."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
 Object.keys(PH).forEach(k => {
   TEXT[k] = [PH[k][0], PH[k][1], "Coming soon."]; TITLES[k] = PH[k][0];
   const sec = document.createElement("section"); sec.className = "panel"; sec.id = "p-" + k; sec.hidden = true;

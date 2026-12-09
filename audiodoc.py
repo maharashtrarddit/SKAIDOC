@@ -24,7 +24,9 @@ from urllib.parse import urlparse, urljoin, unquote
 
 import httpx
 
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from io import BytesIO
+
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Response
 from fastapi.responses import FileResponse
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -44,8 +46,8 @@ BEAM = int(os.getenv("WHISPER_BEAM", "5"))
 MAX_BYTES = int(os.getenv("AUDIO_MAX_MB", "100")) * 1024 * 1024
 MAX_SECONDS = int(os.getenv("AUDIO_MAX_MIN", "60")) * 60
 KEEP_SECONDS = 30 * 60                      # finished files are deleted after 30 minutes
-LANGS = {"auto": None, "mr": "mr", "hi": "hi", "en": "en"}
-LANG_NAMES = {"mr": "Marathi", "hi": "Hindi", "en": "English"}
+LANG_NAMES = {'af': 'Afrikaans', 'am': 'Amharic', 'ar': 'Arabic', 'as': 'Assamese', 'az': 'Azerbaijani', 'ba': 'Bashkir', 'be': 'Belarusian', 'bg': 'Bulgarian', 'bn': 'Bengali', 'bo': 'Tibetan', 'br': 'Breton', 'bs': 'Bosnian', 'ca': 'Catalan', 'cs': 'Czech', 'cy': 'Welsh', 'da': 'Danish', 'de': 'German', 'el': 'Greek', 'en': 'English', 'es': 'Spanish', 'et': 'Estonian', 'eu': 'Basque', 'fa': 'Persian', 'fi': 'Finnish', 'fo': 'Faroese', 'fr': 'French', 'gl': 'Galician', 'gu': 'Gujarati', 'ha': 'Hausa', 'haw': 'Hawaiian', 'he': 'Hebrew', 'hi': 'Hindi', 'hr': 'Croatian', 'ht': 'Haitian Creole', 'hu': 'Hungarian', 'hy': 'Armenian', 'id': 'Indonesian', 'is': 'Icelandic', 'it': 'Italian', 'ja': 'Japanese', 'jw': 'Javanese', 'ka': 'Georgian', 'kk': 'Kazakh', 'km': 'Khmer', 'kn': 'Kannada', 'ko': 'Korean', 'la': 'Latin', 'lb': 'Luxembourgish', 'ln': 'Lingala', 'lo': 'Lao', 'lt': 'Lithuanian', 'lv': 'Latvian', 'mg': 'Malagasy', 'mi': 'Maori', 'mk': 'Macedonian', 'ml': 'Malayalam', 'mn': 'Mongolian', 'mr': 'Marathi', 'ms': 'Malay', 'mt': 'Maltese', 'my': 'Burmese', 'ne': 'Nepali', 'nl': 'Dutch', 'nn': 'Nynorsk', 'no': 'Norwegian', 'oc': 'Occitan', 'pa': 'Punjabi', 'pl': 'Polish', 'ps': 'Pashto', 'pt': 'Portuguese', 'ro': 'Romanian', 'ru': 'Russian', 'sa': 'Sanskrit', 'sd': 'Sindhi', 'si': 'Sinhala', 'sk': 'Slovak', 'sl': 'Slovenian', 'sn': 'Shona', 'so': 'Somali', 'sq': 'Albanian', 'sr': 'Serbian', 'su': 'Sundanese', 'sv': 'Swedish', 'sw': 'Swahili', 'ta': 'Tamil', 'te': 'Telugu', 'tg': 'Tajik', 'th': 'Thai', 'tk': 'Turkmen', 'tl': 'Tagalog', 'tr': 'Turkish', 'tt': 'Tatar', 'uk': 'Ukrainian', 'ur': 'Urdu', 'uz': 'Uzbek', 'vi': 'Vietnamese', 'yi': 'Yiddish', 'yo': 'Yoruba', 'zh': 'Chinese', 'yue': 'Cantonese'}
+LANGS = {"auto": None, **{code: code for code in LANG_NAMES}}   # every language Whisper supports
 
 JOBS: dict = {}
 _jobs_lock = threading.Lock()
@@ -177,7 +179,7 @@ def _stamp(sec: float) -> str:
     return f"{h:d}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
 
 
-def build_docx(path, title, segments, lang_code, duration, timestamps):
+def _new_doc():
     doc = Document()
     normal = doc.styles["Normal"]
     normal.font.name = "Calibri"
@@ -185,6 +187,11 @@ def build_docx(path, title, segments, lang_code, duration, timestamps):
     rf = normal.element.get_or_add_rPr().get_or_add_rFonts()
     rf.set(qn("w:cs"), "Mangal")             # Devanagari (Marathi / Hindi) text
     rf.set(qn("w:hAnsi"), "Calibri")
+    return doc
+
+
+def build_docx(path, title, segments, lang_code, duration, timestamps):
+    doc = _new_doc()
 
     doc.add_heading(title, level=1)
     meta = doc.add_paragraph()
@@ -315,4 +322,26 @@ def download(job_id: str):
     return FileResponse(
         j["path"], filename=j["name"],
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+
+
+# ---------------------------------------------------------------- live speech text -> Word
+@router.post("/text-to-doc")
+def text_to_doc(text: str = Form(""), title: str = Form("Speech to text")):
+    """Turns text (from the Speech to Text tab) into a Word file. Nothing is stored."""
+    text = text.strip()
+    if not text:
+        raise HTTPException(400, "There is no text to download.")
+    if len(text) > 300_000:
+        raise HTTPException(413, "The text is too long.")
+    doc = _new_doc()
+    doc.add_heading((title or "Speech to text").strip()[:100], level=1)
+    for line in text.replace("\r\n", "\n").split("\n"):
+        doc.add_paragraph(line)
+    buf = BytesIO()
+    doc.save(buf)
+    return Response(
+        content=buf.getvalue(),
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": 'attachment; filename="speech-to-text.docx"'},
     )

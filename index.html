@@ -526,7 +526,11 @@ const TOOLS = [
     text: ["AUDIO to WORD Converter", "Upload a recording, speak into your microphone, or paste a link.", "Works with <b>Marathi, Hindi, English and 95+ more languages</b>."],
     opts: [{ name: "language", label: "Spoken language", choices: [["auto", "Detect automatically"], ["mr", "Marathi"], ["hi", "Hindi"], ["en", "English"], ["af", "Afrikaans"], ["sq", "Albanian"], ["am", "Amharic"], ["ar", "Arabic"], ["hy", "Armenian"], ["as", "Assamese"], ["az", "Azerbaijani"], ["ba", "Bashkir"], ["eu", "Basque"], ["be", "Belarusian"], ["bn", "Bengali"], ["bs", "Bosnian"], ["br", "Breton"], ["bg", "Bulgarian"], ["my", "Burmese"], ["yue", "Cantonese"], ["ca", "Catalan"], ["zh", "Chinese"], ["hr", "Croatian"], ["cs", "Czech"], ["da", "Danish"], ["nl", "Dutch"], ["et", "Estonian"], ["fo", "Faroese"], ["fi", "Finnish"], ["fr", "French"], ["gl", "Galician"], ["ka", "Georgian"], ["de", "German"], ["el", "Greek"], ["gu", "Gujarati"], ["ht", "Haitian Creole"], ["ha", "Hausa"], ["haw", "Hawaiian"], ["he", "Hebrew"], ["hu", "Hungarian"], ["is", "Icelandic"], ["id", "Indonesian"], ["it", "Italian"], ["ja", "Japanese"], ["jw", "Javanese"], ["kn", "Kannada"], ["kk", "Kazakh"], ["km", "Khmer"], ["ko", "Korean"], ["lo", "Lao"], ["la", "Latin"], ["lv", "Latvian"], ["ln", "Lingala"], ["lt", "Lithuanian"], ["lb", "Luxembourgish"], ["mk", "Macedonian"], ["mg", "Malagasy"], ["ms", "Malay"], ["ml", "Malayalam"], ["mt", "Maltese"], ["mi", "Maori"], ["mn", "Mongolian"], ["ne", "Nepali"], ["no", "Norwegian"], ["nn", "Nynorsk"], ["oc", "Occitan"], ["ps", "Pashto"], ["fa", "Persian"], ["pl", "Polish"], ["pt", "Portuguese"], ["pa", "Punjabi"], ["ro", "Romanian"], ["ru", "Russian"], ["sa", "Sanskrit"], ["sr", "Serbian"], ["sn", "Shona"], ["sd", "Sindhi"], ["si", "Sinhala"], ["sk", "Slovak"], ["sl", "Slovenian"], ["so", "Somali"], ["es", "Spanish"], ["su", "Sundanese"], ["sw", "Swahili"], ["sv", "Swedish"], ["tl", "Tagalog"], ["tg", "Tajik"], ["ta", "Tamil"], ["tt", "Tatar"], ["te", "Telugu"], ["th", "Thai"], ["bo", "Tibetan"], ["tr", "Turkish"], ["tk", "Turkmen"], ["uk", "Ukrainian"], ["ur", "Urdu"], ["uz", "Uzbek"], ["vi", "Vietnamese"], ["cy", "Welsh"], ["yi", "Yiddish"], ["yo", "Yoruba"]] },
            { name: "timestamps", label: "Time stamps", choices: [["no", "No: clean text only"], ["yes", "Yes: add [mm:ss] before each paragraph"]] }],
-    points: ["Upload, record or paste a link", "100 languages supported", "Up to 60 minutes"] }
+    points: ["Upload, record or paste a link", "100 languages supported", "Up to 60 minutes"] },
+  { key: "remove", p: "rm", url: "/remove-pages", go: "Remove pages", busy: "Removing…", dl: "Download PDF",
+    text: ["Remove PDF Pages", "Delete the pages you don’t need from your PDF.", "Type the page numbers you want to delete, like <b>2, 5-7</b>."],
+    opts: [{ name: "pages", label: "Pages to remove", type: "text", required: true, placeholder: "For example: 1, 3, 5-7", hint: "Use commas between pages and a dash for a range. Type “last” for the last page." }],
+    points: ["Remove single pages or ranges", "The other pages stay untouched", "Up to 50 MB per file"] }
 ];
 
 function serverName(res, fallback) {
@@ -539,7 +543,7 @@ function serverName(res, fallback) {
 
 function makeTool(c) {
   const p = c.p, id = k => $(p + k);
-  const optsHtml = c.opts.map(o => `<label>${o.label}<select id="${p}o_${o.name}">${o.choices.map(([v, t], i) => `<option value="${v}"${i === 0 ? " selected" : ""}>${t}</option>`).join("")}</select></label>`).join("");
+  const optsHtml = c.opts.map(o => o.type === "text" ? `<label>${o.label}<input type="text" id="${p}o_${o.name}" placeholder="${o.placeholder || ""}" autocomplete="off">${o.hint ? `<small>${o.hint}</small>` : ""}</label>` : `<label>${o.label}<select id="${p}o_${o.name}">${o.choices.map(([v, t], i) => `<option value="${v}"${i === 0 ? " selected" : ""}>${t}</option>`).join("")}</select></label>`).join("");
   const sec = document.createElement("section");
   sec.className = "panel"; sec.id = "p-" + c.key; sec.hidden = true;
   sec.innerHTML = `
@@ -586,6 +590,7 @@ function makeTool(c) {
   id("go").onclick = async () => {
     const srcUrl = c.getUrl ? c.getUrl() : "";
     if (!file && !srcUrl) return;
+    for (const o of c.opts) { if (o.required && !$(p + "o_" + o.name).value.trim()) { say("Please fill in: " + o.label + ".", true); return; } }
     const btn = id("go");
     btn.disabled = true; btn.textContent = c.busy;
     id("bar").classList.add("on");
@@ -1036,7 +1041,7 @@ TEXT.protect = ["Protect PDF", "Add a password to keep your PDF private.", "Comi
 TEXT.redact = ["Redact PDF", "Permanently black out sensitive text and images.", "Coming soon."];
 TEXT.compare = ["Compare PDF", "See the differences between two PDF files.", "Coming soon."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const TITLES = { remove: "Remove pages", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
 const SECURITY = ["unlock", "protect", "sign", "redact", "compare"];
 const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
 
@@ -1048,7 +1053,7 @@ DDS.forEach(([d, b]) => { $(b).onclick = e => { e.stopPropagation(); setMenu(!$(
 document.addEventListener("click", e => { if (!DDS.some(([d]) => $(d).contains(e.target))) setMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = DDS.find(([d]) => $(d).classList.contains("open")); if (o) { setMenu(false); $(o[1]).focus(); } } });
 
-const PH = { rotate: ["Rotate PDF", "Turn pages the right way up."], pagenum: ["Add page numbers", "Number every page of your PDF."], watermark: ["Add watermark", "Stamp text or a logo on every page."], crop: ["Crop PDF", "Trim the margins of your pages."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], remove: ["Remove pages", "Delete the pages you don't need from your PDF."], extract: ["Extract pages", "Pull selected pages out into a new PDF."], organize: ["Organize PDF", "Reorder, rotate and delete pages in your PDF."], scan: ["Scan to PDF", "Turn photos of documents into a clean PDF."], repair: ["Repair PDF", "Recover data from a damaged or corrupted PDF."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
+const PH = { rotate: ["Rotate PDF", "Turn pages the right way up."], pagenum: ["Add page numbers", "Number every page of your PDF."], watermark: ["Add watermark", "Stamp text or a logo on every page."], crop: ["Crop PDF", "Trim the margins of your pages."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], extract: ["Extract pages", "Pull selected pages out into a new PDF."], organize: ["Organize PDF", "Reorder, rotate and delete pages in your PDF."], scan: ["Scan to PDF", "Turn photos of documents into a clean PDF."], repair: ["Repair PDF", "Recover data from a damaged or corrupted PDF."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
 Object.keys(PH).forEach(k => {
   TEXT[k] = [PH[k][0], PH[k][1], "Coming soon."]; TITLES[k] = PH[k][0];
   const sec = document.createElement("section"); sec.className = "panel"; sec.id = "p-" + k; sec.hidden = true;

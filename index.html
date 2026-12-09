@@ -135,6 +135,13 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 .dd.open #ddmenu2{display:grid}
 @media (hover:hover){.dd:hover #ddmenu2{display:grid}}
 .scrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.camov{position:fixed;inset:0;z-index:1000;background:rgba(28,24,64,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.camov.on{display:flex}
+.cambox{background:#fff;border-radius:16px;max-width:760px;width:100%;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.cambox video{width:100%;max-height:62vh;background:#000;border-radius:10px;display:block;object-fit:contain}
+.camrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.camnote{text-align:center;color:var(--muted);font-size:15px;margin-top:10px;min-height:1.3em}
+.camnote.err{color:var(--error)}
 .thumbs{display:none;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin:20px 0 4px;text-align:left}
 .thumbs.show{display:grid}
 .sct{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
@@ -1135,7 +1142,53 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
     clearDl(); say(msg, !!msg); render();
   }
   q("choose").onclick = () => q("input").click();
-  q("cam").onclick = () => q("caminput").click();
+  // ---- Take photo: phones use the native camera app, computers open the webcam ----
+  const ov = document.createElement("div");
+  ov.className = "camov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Take photo");
+  ov.innerHTML = `<div class="cambox"><video id="sccamvid" autoplay playsinline muted></video>
+    <div class="camnote" id="sccamnote" role="status"></div>
+    <div class="camrow"><button class="btn sm" id="sccamshot" type="button">Take picture</button><button class="btn sm alt" id="sccamdone" type="button">Done</button></div></div>`;
+  document.body.appendChild(ov);
+  let camStream = null, shots = 0;
+  const vid = $("sccamvid"), note = (m, err) => { $("sccamnote").className = "camnote" + (err ? " err" : ""); $("sccamnote").textContent = m || ""; };
+  function closeCam() {
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    camStream = null; vid.srcObject = null; ov.classList.remove("on");
+  }
+  async function openCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      say("The webcam needs a secure (https) page. Use Select images instead.", true); return;
+    }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    } catch (e) {
+      const m = { NotAllowedError: "Camera access was blocked. Click the lock icon in the address bar, allow the camera, then try again.",
+        NotFoundError: "No camera was found on this device.", NotReadableError: "The camera is busy. Close other apps that use it (Zoom, Teams) and try again." }[e.name];
+      say(m || "Could not open the camera (" + (e.name || "error") + ").", true); return;
+    }
+    shots = 0; note("Hold the paper flat and fill the frame.");
+    vid.srcObject = camStream; ov.classList.add("on");
+    try { await vid.play(); } catch (_) {}
+  }
+  q("cam").onclick = () => {
+    if (window.matchMedia && matchMedia("(pointer:coarse)").matches) q("caminput").click();   // phone or tablet
+    else openCam();                                                                              // laptop or desktop
+  };
+  $("sccamshot").onclick = () => {
+    if (!vid.videoWidth) { note("The camera is still starting. Try again in a moment.", true); return; }
+    const c = document.createElement("canvas"); c.width = vid.videoWidth; c.height = vid.videoHeight;
+    c.getContext("2d").drawImage(vid, 0, 0);
+    c.toBlob(b => {
+      if (!b) { note("Could not capture the picture.", true); return; }
+      add([new File([b], "photo-" + Date.now() + ".jpg", { type: "image/jpeg" })]);
+      shots++; note(shots + " picture" + (shots > 1 ? "s" : "") + " added. Take another or press Done.");
+      if (items.length >= MAXN) closeCam();
+    }, "image/jpeg", 0.92);
+  };
+  $("sccamdone").onclick = closeCam;
+  ov.addEventListener("click", e => { if (e.target === ov) closeCam(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && ov.classList.contains("on")) closeCam(); });
+  window.addEventListener("hashchange", closeCam);
   q("input").onchange = () => { add(q("input").files); q("input").value = ""; };
   q("caminput").onchange = () => { add(q("caminput").files); q("caminput").value = ""; };
   ["filter", "size"].forEach(k => q(k).onchange = clearDl);

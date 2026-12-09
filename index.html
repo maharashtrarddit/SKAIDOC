@@ -400,9 +400,6 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
   <section class="panel" id="p-unlock" hidden>
     <div class="drop"><p class="hint" style="font-size:18px;margin:8px 0">Unlock PDF is coming soon.</p></div>
   </section>
-  <section class="panel" id="p-protect" hidden>
-    <div class="drop"><p class="hint" style="font-size:18px;margin:8px 0">Protect PDF is coming soon.</p></div>
-  </section>
   <section class="panel" id="p-redact" hidden>
     <div class="drop"><p class="hint" style="font-size:18px;margin:8px 0">Redact PDF is coming soon.</p></div>
   </section>
@@ -552,7 +549,15 @@ const TOOLS = [
   { key: "extract", p: "ex", url: "/extract-pages", go: "Extract pages", busy: "Extracting…", dl: "Download PDF", ext: ".pdf",
     text: ["Extract PDF Pages", "Pull the pages you want out of your PDF into a new, smaller PDF.", "Type the page numbers you want to keep, like <b>2, 5-7</b>."],
     opts: [{ name: "pages", label: "Pages to extract", type: "text", required: true, placeholder: "For example: 1, 3, 5-7", hint: "Use commas between pages and a dash for a range. Type “last” for the last page. Pages come out in the order you type them." }],
-    points: ["Extract single pages or ranges", "Your original file is not changed", "Up to 50 MB per file"] }
+    points: ["Extract single pages or ranges", "Your original file is not changed", "Up to 50 MB per file"] },
+  { key: "protect", p: "pr", url: "/protect-pdf", go: "Protect PDF", busy: "Protecting…", dl: "Download protected PDF", ext: ".pdf",
+    work: "Locking your PDF…",
+    text: ["Protect PDF", "Add a password to keep your PDF private.", "Uses strong <b>AES-256</b> encryption."],
+    opts: [{ name: "password", label: "Password to open the PDF", type: "password", required: true, max: 40, placeholder: "Choose a password", hint: "Up to 40 characters. We cannot recover it, so keep it somewhere safe." },
+           { name: "confirm", label: "Type the password again", type: "password", required: true, local: true, max: 40, placeholder: "Repeat the password" },
+           { name: "restrict", label: "Permissions", choices: [["no", "Password to open only"], ["yes", "Password to open, and block copying and editing"]] }],
+    validate: v => v("password") !== v("confirm") ? "The two passwords do not match." : (v("password").length < 4 ? "Please use at least 4 characters." : ""),
+    points: ["AES-256 encryption", "Optionally block copying and editing", "Up to 50 MB per file"] }
 ];
 
 function serverName(res, fallback) {
@@ -565,7 +570,7 @@ function serverName(res, fallback) {
 
 function makeTool(c) {
   const p = c.p, id = k => $(p + k);
-  const optsHtml = c.opts.map(o => o.type === "text" ? `<label>${o.label}<input type="text" id="${p}o_${o.name}" placeholder="${o.placeholder || ""}" autocomplete="off">${o.hint ? `<small>${o.hint}</small>` : ""}</label>` : `<label>${o.label}<select id="${p}o_${o.name}">${o.choices.map(([v, t], i) => `<option value="${v}"${i === 0 ? " selected" : ""}>${t}</option>`).join("")}</select></label>`).join("");
+  const optsHtml = c.opts.map(o => (o.type === "text" || o.type === "password") ? `<label>${o.label}<input type="${o.type}" id="${p}o_${o.name}" placeholder="${o.placeholder || ""}" autocomplete="${o.type === "password" ? "new-password" : "off"}"${o.max ? ` maxlength="${o.max}"` : ""}>${o.hint ? `<small>${o.hint}</small>` : ""}</label>` : `<label>${o.label}<select id="${p}o_${o.name}">${o.choices.map(([v, t], i) => `<option value="${v}"${i === 0 ? " selected" : ""}>${t}</option>`).join("")}</select></label>`).join("");
   const sec = document.createElement("section");
   sec.className = "panel"; sec.id = "p-" + c.key; sec.hidden = true;
   sec.innerHTML = `
@@ -598,6 +603,7 @@ function makeTool(c) {
     file = null; id("input").value = "";
     id("pick").style.display = "";
     ["file", "opts", "actions"].forEach(k => id(k).classList.remove("show"));
+    c.opts.forEach(o => { if (o.type === "password") $(p + "o_" + o.name).value = ""; });
     clearDl(); say("");
   }
   id("choose").onclick = () => id("input").click();
@@ -613,15 +619,16 @@ function makeTool(c) {
     const srcUrl = c.getUrl ? c.getUrl() : "";
     if (!file && !srcUrl) return;
     for (const o of c.opts) { if (o.required && !$(p + "o_" + o.name).value.trim()) { say("Please fill in: " + o.label + ".", true); return; } }
+    if (c.validate) { const bad = c.validate(k => $(p + "o_" + k).value); if (bad) { say(bad, true); return; } }
     const btn = id("go");
     btn.disabled = true; btn.textContent = c.busy;
     id("bar").classList.add("on");
-    say(c.slow ? (c.slowMsg || "Working on your PDF. AI reading can take a few minutes for long files.") : "Converting your " + (c.kind || "PDF") + "…");
+    say(c.slow ? (c.slowMsg || "Working on your PDF. AI reading can take a few minutes for long files.") : (c.work || "Converting your " + (c.kind || "PDF") + "…"));
     try {
       const fd = new FormData();
       if (file) fd.append("file", file);
       if (srcUrl) fd.append("url", srcUrl);
-      c.opts.forEach(o => fd.append(o.name, $(p + "o_" + o.name).value));
+      c.opts.forEach(o => { if (!o.local) fd.append(o.name, $(p + "o_" + o.name).value); });
       let res = await fetch(c.url, { method: "POST", body: fd });
       if (!res.ok) {
         let msg = "Conversion failed.";
@@ -1059,7 +1066,6 @@ const TEXT = {
 TEXT.sign = ["Sign PDF with DSC", "Preview your PDF, choose where to sign, and add your digital signature.", "Uses your .pfx / .p12 certificate."];
 TEXT.speech = ["Speech to TEXT", "Speak into your microphone and watch your words appear as text.", "Works with <b>Marathi, Hindi, English and 80+ more languages</b>."];
 TEXT.unlock = ["Unlock PDF", "Remove the password from a protected PDF.", "Coming soon."];
-TEXT.protect = ["Protect PDF", "Add a password to keep your PDF private.", "Coming soon."];
 TEXT.redact = ["Redact PDF", "Permanently black out sensitive text and images.", "Coming soon."];
 TEXT.compare = ["Compare PDF", "See the differences between two PDF files.", "Coming soon."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });

@@ -219,6 +219,25 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 #ddmenu2 .mh:not(:first-child){margin-top:0;border-top:0}
 @media (max-width:1100px){#ddmenu2{grid-template-columns:repeat(2,auto)}}
 @media (max-width:640px){#ddmenu2{grid-template-columns:1fr;gap:0}}
+.fmpage{position:relative;max-width:820px;margin:0 auto 22px;background:#fff;box-shadow:0 2px 14px rgba(40,20,120,.18);container-type:inline-size;text-align:left}
+.fmpage canvas{display:block;width:100%;height:100%}
+.fmpage.placing{cursor:crosshair}
+.fmf{position:absolute;box-sizing:border-box}
+.fmf input[type=text],.fmf textarea,.fmf select{width:100%;height:100%;box-sizing:border-box;margin:0;padding:0 2px;border:1px solid #8a7ae8;border-radius:2px;background:rgba(236,232,255,.92);color:#111;font-family:Helvetica,Arial,sans-serif;resize:none}
+.fmf input[type=checkbox],.fmf input[type=radio]{width:100%;height:100%;margin:0;accent-color:var(--sky)}
+.fmf :disabled{opacity:.6}
+.fmf.new{border:2px solid var(--sky);background:rgba(91,61,240,.14);cursor:move;touch-action:none;overflow:visible;display:flex;align-items:center;padding:0 3px;font-family:Helvetica,Arial,sans-serif;white-space:pre;line-height:1.2;color:#111;user-select:none;-webkit-user-select:none}
+.fmf.new span{overflow:hidden;max-height:100%;pointer-events:none}
+.fmf.new.sel{border-color:#c92ef2;box-shadow:0 0 0 3px rgba(201,46,242,.25)}
+.fmf.new i{position:absolute;right:-9px;bottom:-9px;width:18px;height:18px;box-sizing:border-box;background:#fff;border:2px solid var(--sky);border-radius:50%;cursor:nwse-resize;touch-action:none}
+.fmtools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.fmtools button{font:inherit;font-weight:700;font-size:14px;padding:10px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.fmtools button:hover,.fmtools button[aria-pressed=true]{background:var(--sky-soft);border-color:var(--sky)}
+.fmprops{border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.fmprops label{display:block;font-weight:700;margin-bottom:10px}
+.fmprops input[type=text],.fmprops textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+@media (max-width:760px){.fmtools{grid-template-columns:repeat(4,1fr);gap:5px}.fmtools button{font-size:12px;padding:8px 2px}}
+.fmflat{display:flex;gap:8px;align-items:flex-start;padding:10px 16px 0;font-size:14px;text-align:left}
 </style>
 </head>
 <body>
@@ -1207,7 +1226,7 @@ DDS.forEach(([d, b]) => { $(b).onclick = e => { e.stopPropagation(); setMenu(!$(
 document.addEventListener("click", e => { if (!DDS.some(([d]) => $(d).contains(e.target))) setMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = DDS.find(([d]) => $(d).classList.contains("open")); if (o) { setMenu(false); $(o[1]).focus(); } } });
 
-const PH = { edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."] };
+const PH = { edit: ["Edit PDF", "Change text and add shapes to your PDF."] };
 Object.keys(PH).forEach(k => {
   TEXT[k] = [PH[k][0], PH[k][1], "Coming soon."]; TITLES[k] = PH[k][0];
   const sec = document.createElement("section"); sec.className = "panel"; sec.id = "p-" + k; sec.hidden = true;
@@ -1700,6 +1719,247 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
     } finally { btn.disabled = false; btn.textContent = "Crop PDF"; q("bar").classList.remove("on"); }
   };
 })();
+(function () {   // ---- PDF Forms: fill existing fields and add new ones ----
+  TEXT.forms = ["PDF Forms", "Fill in PDF forms and create new form fields.", "Type into the fields, or add your own text boxes, checkboxes and dropdowns."];
+  TITLES.forms = "PDF Forms";
+  const q = k => $("fm" + k), WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const sec = document.createElement("section");
+  sec.className = "panel"; sec.id = "p-forms"; sec.hidden = true;
+  sec.innerHTML = `
+    <div class="drop" id="fmdrop">
+      <div id="fmpick"><button class="btn" id="fmchoose" type="button">Select PDF file</button><p class="hint">or drop PDF here</p></div>
+      <div class="status" id="fmstatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="points"><span>Fill in existing fields</span><span>Add new form fields</span><span>Up to 50 MB and 100 pages</span></div>
+    <input type="file" id="fminput" accept="application/pdf,.pdf" hidden>`;
+  document.querySelector(".stage").appendChild(sec);
+
+  const ws = document.createElement("div");
+  ws.className = "ogws"; ws.hidden = true;
+  ws.innerHTML = `
+    <div class="ogmain"><div class="ogscroll" id="fmscroll" style="padding:24px 16px"></div></div>
+    <aside class="ogside" aria-label="PDF Forms">
+      <div class="oghead"><button class="oghb" id="fmback" type="button" aria-label="Close and start over" title="Close and start over">&larr;</button><h2>PDF Forms</h2></div>
+      <div class="ogfiles">
+        <b>Add a field</b>
+        <div class="fmtools" id="fmtools">
+          <button type="button" data-t="text" aria-pressed="false">Text box</button>
+          <button type="button" data-t="multiline" aria-pressed="false">Paragraph</button>
+          <button type="button" data-t="checkbox" aria-pressed="false">Checkbox</button>
+          <button type="button" data-t="select" aria-pressed="false">Dropdown</button>
+        </div>
+        <div class="fmprops" id="fmprops"></div>
+      </div>
+      <label class="fmflat"><input type="checkbox" id="fmflat"><span>Lock answers (the saved PDF can no longer be edited)</span></label>
+      <div class="status" id="fmstatus2" role="status" aria-live="polite"></div>
+      <div class="bar" id="fmbar" aria-hidden="true"><i></i></div>
+      <div class="ogfoot" id="fmfoot"><button class="btn ogbig" id="fmgo" type="button">Save PDF</button></div>
+    </aside>`;
+  document.body.appendChild(ws);
+
+  const NAMES = { text: "Text box", multiline: "Paragraph", checkbox: "Checkbox", select: "Dropdown" };
+  const SIZE = { text: [180, 22], multiline: [220, 70], checkbox: [16, 16], select: [160, 22] };   // PDF points
+  let file = null, pages = [], fields = [], added = [], changed = {}, tool = "", sel = null, token = 0, count = 0, io = null;
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const say = (m, err) => { ["status", "status2"].forEach(k => { q(k).className = "status" + (err ? " err" : ""); q(k).textContent = m || ""; }); };
+  const dirty = () => { const d = q("dl"); if (d) d.remove(); q("go").style.display = ""; say(""); };
+  const hdr = document.querySelector("header");
+  function sync() {
+    const on = !!file && location.hash === "#forms";
+    if (on && ws.hidden) window.scrollTo(0, 0);
+    if (on) { ws.style.top = Math.max(0, Math.round(hdr.getBoundingClientRect().bottom)) + "px"; document.body.style.overflow = "hidden"; }
+    else if (!ws.hidden) document.body.style.overflow = "";
+    ws.hidden = !on;
+  }
+  const place = (el, f) => { el.style.left = f.x * 100 + "%"; el.style.top = f.y * 100 + "%"; el.style.width = f.w * 100 + "%"; el.style.height = f.h * 100 + "%"; };
+
+  function existing(f) {   // a field that is already in the PDF
+    const box = document.createElement("div"); box.className = "fmf"; place(box, f);
+    let el;
+    if (f.type === "checkbox" || f.type === "radio") {
+      el = document.createElement("input"); el.type = f.type; el.checked = f.value; el.name = "fmx-" + f.name;
+    } else if (f.type === "select") {
+      el = document.createElement("select");
+      if (!f.options.some(o => o[0] === f.value)) el.add(new Option(f.value, f.value));
+      f.options.forEach(o => el.add(new Option(o[1], o[0])));
+      el.value = f.value;
+    } else {
+      el = document.createElement(f.multiline ? "textarea" : "input");
+      if (!f.multiline) el.type = "text";
+      el.value = f.value; if (f.max) el.maxLength = f.max;
+    }
+    el.disabled = f.readonly; el.title = f.name; el.setAttribute("aria-label", f.name || "Form field");
+    f.el = el;
+    const pg = pages[f.page];
+    el.style.fontSize = (f.size || (f.multiline ? 11 : Math.min(12, f.h * pg.h * 0.65))) / pg.w * 100 + "cqw";
+    el.addEventListener(f.type === "text" ? "input" : "change", () => {
+      dirty();
+      if (f.type === "radio") fields.filter(o => o.type === "radio" && o.name === f.name).forEach(o => { changed[o.id] = o.el.checked; });
+      else if (f.type === "checkbox") {
+        fields.filter(o => o.type === "checkbox" && o.name === f.name).forEach(o => { o.el.checked = el.checked && o.on === f.on; changed[o.id] = o.el.checked; });
+      } else fields.filter(o => o.type === f.type && o.name === f.name).forEach(o => { o.el.value = el.value; changed[o.id] = el.value; });
+    });
+    box.appendChild(el); pg.el.appendChild(box);
+  }
+
+  function label(f) {
+    const pg = pages[f.page];
+    f.el.firstChild.textContent = f.type === "checkbox" ? (f.value ? "✓" : "") : (f.value || (f.type === "select" ? (f.options[0] || "") + " ▾" : f.name));
+    f.el.style.fontSize = (f.type === "multiline" ? 11 : Math.min(12, f.h * pg.h * 0.7)) / pg.w * 100 + "cqw";
+    f.el.style.alignItems = f.type === "multiline" ? "flex-start" : "center";
+  }
+
+  function props() {
+    const box = q("props"), f = sel;
+    added.forEach(a => a.el.classList.toggle("sel", a === f));
+    if (!f) {
+      box.innerHTML = `<p style="margin:0;color:var(--muted)">${tool ? "Now click on the page where the field should go." : (fields.length ? "This PDF has " + fields.length + " fillable field" + (fields.length === 1 ? "" : "s") + ". Type straight into the page." : "This PDF has no fillable fields yet. Choose a field type above, then click on the page.")}</p>`;
+      return;
+    }
+    box.innerHTML = `<label>Field name<input type="text" data-k="name" maxlength="60"></label>
+      ${f.type === "select" ? '<label>Choices (one per line)<textarea data-k="options" rows="4"></textarea></label>' : ""}
+      ${f.type === "checkbox" ? '<label><input type="checkbox" data-k="value"> Ticked</label>' : `<label>Filled-in value (optional)${f.type === "multiline" ? '<textarea data-k="value" rows="3"></textarea>' : '<input type="text" data-k="value">'}</label>`}
+      <button class="link" type="button" style="color:var(--error)">Delete this field</button>`;
+    box.querySelectorAll("[data-k]").forEach(el => {
+      const k = el.dataset.k;
+      if (el.type === "checkbox") el.checked = !!f.value; else el.value = k === "options" ? f.options.join("\n") : f[k];
+      el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
+        f[k] = el.type === "checkbox" ? el.checked : k === "options" ? el.value.split("\n") : el.value;
+        dirty(); label(f);
+      });
+    });
+    box.querySelector("button").onclick = () => { f.el.remove(); added = added.filter(a => a !== f); sel = null; dirty(); props(); };
+  }
+
+  function setTool(t) {
+    tool = t;
+    q("tools").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
+    pages.forEach(p => p.el.classList.toggle("placing", !!t));
+  }
+  q("tools").onclick = e => { const t = e.target.dataset.t; if (!t) return; setTool(tool === t ? "" : t); sel = null; props(); };
+
+  function create(n, cx, cy) {
+    const pg = pages[n], w = Math.min(1, SIZE[tool][0] / pg.w), h = Math.min(1, SIZE[tool][1] / pg.h);
+    const f = { type: tool, page: n, x: clamp(cx, 0, 1 - w), y: clamp(cy - h / 2, 0, 1 - h), w, h, name: NAMES[tool] + " " + (++count), value: tool === "checkbox" ? false : "", options: tool === "select" ? ["Option 1", "Option 2"] : [] };
+    const el = document.createElement("div"); el.className = "fmf new"; el.tabIndex = 0; el.innerHTML = "<span></span><i></i>";
+    f.el = el; place(el, f); pg.el.appendChild(el); added.push(f); label(f);
+    el.addEventListener("pointerdown", e => {
+      e.preventDefault(); e.stopPropagation(); el.focus({ preventScroll: true });
+      if (sel !== f) { sel = f; props(); }
+      const size = e.target.tagName === "I", r = pg.el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, s = { x: f.x, y: f.y, w: f.w, h: f.h };
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      const mv = ev => {
+        const dx = (ev.clientX - x0) / r.width, dy = (ev.clientY - y0) / r.height;
+        if (size) { f.w = clamp(s.w + dx, 8 / pg.w, 1 - f.x); f.h = clamp(s.h + dy, 8 / pg.h, 1 - f.y); }
+        else { f.x = clamp(s.x + dx, 0, 1 - f.w); f.y = clamp(s.y + dy, 0, 1 - f.h); }
+        place(el, f); label(f); if (dx || dy) dirty();
+      };
+      const up = () => { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
+      el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    });
+    el.addEventListener("click", e => e.stopPropagation());
+    el.addEventListener("keydown", e => {
+      const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (step) { e.preventDefault(); f.x = clamp(f.x + step[0] / pg.w, 0, 1 - f.w); f.y = clamp(f.y + step[1] / pg.h, 0, 1 - f.h); place(el, f); dirty(); }
+      else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); el.remove(); added = added.filter(a => a !== f); sel = null; dirty(); props(); }
+    });
+    sel = f; setTool(""); dirty(); props();
+  }
+
+  function reset() {
+    token++; file = null; pages = []; fields = []; added = []; changed = {}; sel = null; count = 0;
+    if (io) io.disconnect();
+    q("scroll").innerHTML = ""; q("input").value = ""; q("flat").checked = false; setTool(""); dirty(); sync();
+  }
+
+  async function errorText(res, fallback) {
+    if (res.status === 404) return "The server does not have PDF Forms yet. Add formpdf.py and the two lines in main.py, then restart it.";
+    try { const j = await res.json(); return typeof j.detail === "string" ? j.detail : fallback; } catch (_) { return "Server error (" + res.status + ")."; }
+  }
+
+  async function load(f) {
+    if (!f) return;
+    if (!(f.type === "application/pdf" || /\.pdf$/i.test(f.name))) { say("Please choose a PDF file.", true); return; }
+    if (!window.pdfjsLib) { say("The PDF viewer could not load. Check your internet connection and reload.", true); return; }
+    reset(); const my = token; say("Reading your PDF…");
+    try {
+      const fd = new FormData(); fd.append("file", f, f.name);
+      const res = await fetch("/forms-detect", { method: "POST", body: fd });
+      if (!res.ok) throw new Error(await errorText(res, "Could not read the PDF."));
+      const found = (await res.json()).fields;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER;
+      const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+      const list = [];
+      for (let n = 1; n <= doc.numPages; n++) {
+        const pg = await doc.getPage(n), v = pg.getViewport({ scale: 1 });
+        list.push({ pg, w: v.width, h: v.height });
+      }
+      if (my !== token) return;
+      file = f; pages = list; fields = found;
+      io = new IntersectionObserver(entries => entries.forEach(async en => {   // draw each page only when it is near the screen
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        const p = pages[+en.target.dataset.n], cv = en.target.querySelector("canvas");
+        const vp = p.pg.getViewport({ scale: 820 / p.w * Math.min(window.devicePixelRatio || 1, 2) });
+        cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+        const off = pdfjsLib.AnnotationMode ? pdfjsLib.AnnotationMode.ENABLE_FORMS : 2;   // fields are drawn by us, not on the canvas
+        await p.pg.render({ canvasContext: cv.getContext("2d"), viewport: vp, annotationMode: off }).promise;
+      }), { root: q("scroll"), rootMargin: "600px" });
+      pages.forEach((p, n) => {
+        const d = document.createElement("div"); d.className = "fmpage"; d.dataset.n = n; d.style.aspectRatio = p.w + " / " + p.h;
+        d.innerHTML = "<canvas></canvas>"; p.el = d;
+        d.addEventListener("click", e => {
+          if (!tool) { if (sel && !e.target.closest(".fmf")) { sel = null; props(); } return; }
+          const r = d.getBoundingClientRect(); create(n, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+        });
+        q("scroll").appendChild(d);
+      });
+      fields.forEach(existing);
+      say(""); sync(); props();
+      pages.forEach(p => io.observe(p.el));
+    } catch (e) {
+      if (my !== token) return;
+      reset();
+      say(e && e.name === "PasswordException" ? "This PDF is password protected. Unlock it first, then try again." : e instanceof TypeError ? "Could not reach the server. Check that it is running, then try again." : "Error: " + e.message, true);
+    }
+  }
+
+  q("choose").onclick = () => q("input").click();
+  q("input").onchange = () => load(q("input").files[0]);
+  q("back").onclick = reset;
+  q("flat").onchange = dirty;
+  window.addEventListener("hashchange", sync);
+  window.addEventListener("resize", () => { if (!ws.hidden) sync(); });
+  const dz = q("drop");
+  ["dragenter", "dragover"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", ev => { if (ev.dataTransfer.files && ev.dataTransfer.files.length) load(ev.dataTransfer.files[0]); });
+
+  q("go").onclick = async () => {
+    if (!file) return;
+    if (!added.length && !Object.keys(changed).length && !q("flat").checked) { say("Fill in or add a field first.", true); return; }
+    const btn = q("go"); btn.disabled = true; btn.textContent = "Saving…"; q("bar").classList.add("on"); say("Saving your form…");
+    const my = token;
+    try {
+      const fd = new FormData();
+      fd.append("file", file, file.name);
+      fd.append("values", JSON.stringify(changed));
+      fd.append("new_fields", JSON.stringify(added.map(({ el, ...f }) => f)));
+      fd.append("flatten", q("flat").checked);
+      const res = await fetch("/forms-save", { method: "POST", body: fd });
+      if (!res.ok) throw new Error(await errorText(res, "Could not save the form."));
+      const name = serverName(res, file.name.replace(/\.pdf$/i, "") + "_form.pdf"), blob = await res.blob();
+      if (my !== token) return;
+      const a = document.createElement("a");
+      a.id = "fmdl"; a.className = "btn ogbig"; a.href = URL.createObjectURL(blob); a.download = name; a.textContent = "Download PDF";
+      dirty(); btn.style.display = "none"; q("foot").appendChild(a); say("Done."); a.click();
+    } catch (e) {
+      say(e instanceof TypeError ? "Could not reach the server. Check that it is running, then try again." : "Error: " + e.message, true);
+    } finally { btn.disabled = false; btn.textContent = "Save PDF"; q("bar").classList.remove("on"); }
+  };
+  window.SKAIDOC_FORMS = { say, setFile: load };
+})();
 function showTab() {
   const h = location.hash.slice(1);
   const m = TITLES[h] ? h : "word";
@@ -2056,6 +2316,7 @@ $("ccompress").onclick = async () => {
   attach($("spick"), { mimes: PDF, say: sStatus, onFiles: f => setSplitFile(f[0]) });
   attach($("cpick"), { mimes: PDF, say: cStatus, onFiles: f => setCompressFile(f[0]) });
   if (window.SKAIDOC_SIGN) attach($("sgpick"), { mimes: PDF, say: window.SKAIDOC_SIGN.say, onFiles: f => window.SKAIDOC_SIGN.setFile(f[0]) });
+  if (window.SKAIDOC_FORMS) attach($("fmpick"), { mimes: PDF, say: window.SKAIDOC_FORMS.say, onFiles: f => window.SKAIDOC_FORMS.setFile(f[0]) });
   // every tool built from the factory (PDF to PPT/Excel/Image, JPG/Word/PowerPoint/Excel to PDF, Audio)
   const BY_KEY = { jpgpdf: IMG, wordpdf: WORD, pptpdf: PPT, xlpdf: XLS, audio: AUD };
   TOOLS.forEach(c => attach($(c.p + "pick"), { mimes: BY_KEY[c.key] || PDF, say: c.api.say, onFiles: f => c.api.setFile(f[0]) }));

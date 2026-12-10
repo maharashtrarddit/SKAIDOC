@@ -21,6 +21,7 @@ from pagenum import router as pagenum_router
 from rotatepdf import router as rotatepdf_router
 from croppdf import router as croppdf_router
 from repairpdf import router as repairpdf_router
+from ocrpdf import router as ocrpdf_router
 from organizepdf import router as organizepdf_router
 
 app = FastAPI(title="SKAIDOC - AI PDF to Word Converter")
@@ -49,6 +50,7 @@ app.include_router(pagenum_router)
 app.include_router(rotatepdf_router)
 app.include_router(croppdf_router)
 app.include_router(repairpdf_router)
+app.include_router(ocrpdf_router)
 app.include_router(organizepdf_router)
 
 UPLOAD_DIR = "temp_uploads"

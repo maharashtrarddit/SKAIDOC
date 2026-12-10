@@ -296,11 +296,25 @@ a.tool:hover,a.tool:focus-visible{transform:translateY(-4px);border-color:var(--
 .steps b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 @media (max-width:700px){.hero{padding:34px 20px 26px}.steps{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool{padding:16px 14px}.tool svg{width:36px;height:36px}.tool b{font-size:15px}.tool small{font-size:12.5px}.tool em{top:10px;right:10px}}
 @media (max-width:360px){.grid{grid-template-columns:1fr}}
+nav .menu svg.ico.cv{width:32px;height:32px}
+.ico.cv,.tool svg.cv{filter:drop-shadow(0 1px 1px rgba(40,24,110,.12))}
+#ddmenu{grid-template-columns:repeat(2,auto);gap:0 18px;padding:10px 12px}
+.dd.open #ddmenu{display:grid}
+@media (hover:hover){.dd:hover #ddmenu{display:grid}}
+@media (max-width:640px){#ddmenu{grid-template-columns:1fr 1fr;gap:0 8px;padding:0 0 6px}nav #ddmenu a{padding:7px 4px;white-space:normal;font-size:13px}#ddmenu .mh{padding-left:4px;padding-right:4px}#dd.open{width:100%}nav .menu#ddmenu svg.ico.cv{width:26px;height:26px;margin-right:7px}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <defs>
+  <g id="cv-word"><rect x="1" y="1" width="19" height="19" rx="5" fill="#ffe1e3"/><text x="8.8" y="9.7" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6" fill="#c4262d">PDF</text><rect x="11" y="11" width="20" height="20" rx="5.5" fill="#dce8ff" stroke="#fff" stroke-width="1.8"/><text x="21" y="25.3" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12" fill="#1d55bd">W</text></g>
+  <g id="cv-ppt"><rect x="1" y="1" width="19" height="19" rx="5" fill="#ffe1e3"/><text x="8.8" y="9.7" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6" fill="#c4262d">PDF</text><rect x="11" y="11" width="20" height="20" rx="5.5" fill="#ffe4d8" stroke="#fff" stroke-width="1.8"/><text x="21" y="25.3" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12" fill="#bf4416">P</text></g>
+  <g id="cv-excel"><rect x="1" y="1" width="19" height="19" rx="5" fill="#ffe1e3"/><text x="8.8" y="9.7" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6" fill="#c4262d">PDF</text><rect x="11" y="11" width="20" height="20" rx="5.5" fill="#d8f3e4" stroke="#fff" stroke-width="1.8"/><text x="21" y="25.3" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12" fill="#11703d">X</text></g>
+  <g id="cv-image"><rect x="1" y="1" width="19" height="19" rx="5" fill="#ffe1e3"/><text x="8.8" y="9.7" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6" fill="#c4262d">PDF</text><rect x="11" y="11" width="20" height="20" rx="5.5" fill="#ffefc9" stroke="#fff" stroke-width="1.8"/><g transform="translate(21 21) scale(1)" fill="#a86400"><circle cx="-3" cy="-3.4" r="2"/><path d="M-7 5.5l4.600-5.800 3 3.400 2.400-2.600 4 5z"/></g></g>
+  <g id="cv-jpgpdf"><rect x="1" y="1" width="19" height="19" rx="5" fill="#ffefc9"/><g transform="translate(7 7) scale(0.72)" fill="#a86400"><circle cx="-3" cy="-3.4" r="2"/><path d="M-7 5.5l4.600-5.800 3 3.400 2.400-2.600 4 5z"/></g><rect x="11" y="11" width="20" height="20" rx="5.5" fill="#ffe1e3" stroke="#fff" stroke-width="1.8"/><text x="21" y="24.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="8.2" fill="#c4262d">PDF</text></g>
+  <g id="cv-wordpdf"><rect x="1" y="1" width="19" height="19" rx="5" fill="#dce8ff"/><text x="7" y="10.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9" fill="#1d55bd">W</text><rect x="11" y="11" width="20" height="20" rx="5.5" fill="#ffe1e3" stroke="#fff" stroke-width="1.8"/><text x="21" y="24.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="8.2" fill="#c4262d">PDF</text></g>
+  <g id="cv-pptpdf"><rect x="1" y="1" width="19" height="19" rx="5" fill="#ffe4d8"/><text x="7" y="10.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9" fill="#bf4416">P</text><rect x="11" y="11" width="20" height="20" rx="5.5" fill="#ffe1e3" stroke="#fff" stroke-width="1.8"/><text x="21" y="24.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="8.2" fill="#c4262d">PDF</text></g>
+  <g id="cv-xlpdf"><rect x="1" y="1" width="19" height="19" rx="5" fill="#d8f3e4"/><text x="7" y="10.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9" fill="#11703d">X</text><rect x="11" y="11" width="20" height="20" rx="5.5" fill="#ffe1e3" stroke="#fff" stroke-width="1.8"/><text x="21" y="24.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="8.2" fill="#c4262d">PDF</text></g>
   <linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a8af0"/><stop offset="1" stop-color="#1c4fb0"/></linearGradient>
   <linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a73"/><stop offset="1" stop-color="#e0502f"/></linearGradient>
   <linearGradient id="gx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ccb82"/><stop offset="1" stop-color="#157a48"/></linearGradient>
@@ -347,16 +361,20 @@ a.tool:hover,a.tool:focus-visible{transform:translateY(-4px);border-color:var(--
     <div class="dd" id="dd">
       <button class="ddbtn" id="ddbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="ddmenu">Convert PDF <span aria-hidden="true">&#9662;</span></button>
       <div class="menu" id="ddmenu">
+        <div class="mcol">
         <div class="mh">Convert from PDF</div>
-        <a href="#word" id="t-word"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#d-word"/></svg>PDF to Word</a>
-        <a href="#ppt" id="t-ppt"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#d-ppt"/></svg>PDF to PowerPoint</a>
-        <a href="#excel" id="t-excel"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#d-xls"/></svg>PDF to Excel</a>
-        <a href="#image" id="t-image"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#d-img"/></svg>PDF to Image</a>
+        <a href="#word" id="t-word"><svg class="ico cv" viewBox="0 0 32 32" aria-hidden="true"><use href="#cv-word"/></svg>PDF to Word</a>
+        <a href="#ppt" id="t-ppt"><svg class="ico cv" viewBox="0 0 32 32" aria-hidden="true"><use href="#cv-ppt"/></svg>PDF to PowerPoint</a>
+        <a href="#excel" id="t-excel"><svg class="ico cv" viewBox="0 0 32 32" aria-hidden="true"><use href="#cv-excel"/></svg>PDF to Excel</a>
+        <a href="#image" id="t-image"><svg class="ico cv" viewBox="0 0 32 32" aria-hidden="true"><use href="#cv-image"/></svg>PDF to Image</a>
+        </div>
+        <div class="mcol">
         <div class="mh">Convert to PDF</div>
-        <a href="#jpgpdf" id="t-jpgpdf"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#d-img"/><use href="#badge"/></svg>JPG to PDF</a>
-        <a href="#wordpdf" id="t-wordpdf"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#d-word"/><use href="#badge"/></svg>WORD to PDF</a>
-        <a href="#pptpdf" id="t-pptpdf"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#d-ppt"/><use href="#badge"/></svg>POWERPOINT to PDF</a>
-        <a href="#xlpdf" id="t-xlpdf"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#d-xls"/><use href="#badge"/></svg>EXCEL to PDF</a>
+        <a href="#jpgpdf" id="t-jpgpdf"><svg class="ico cv" viewBox="0 0 32 32" aria-hidden="true"><use href="#cv-jpgpdf"/></svg>JPG to PDF</a>
+        <a href="#wordpdf" id="t-wordpdf"><svg class="ico cv" viewBox="0 0 32 32" aria-hidden="true"><use href="#cv-wordpdf"/></svg>Word to PDF</a>
+        <a href="#pptpdf" id="t-pptpdf"><svg class="ico cv" viewBox="0 0 32 32" aria-hidden="true"><use href="#cv-pptpdf"/></svg>PowerPoint to PDF</a>
+        <a href="#xlpdf" id="t-xlpdf"><svg class="ico cv" viewBox="0 0 32 32" aria-hidden="true"><use href="#cv-xlpdf"/></svg>Excel to PDF</a>
+        </div>
       </div>
     </div>
     <a href="#merge" id="t-merge">Merge PDF</a>

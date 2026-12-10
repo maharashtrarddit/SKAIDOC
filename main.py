@@ -25,6 +25,7 @@ from ocrpdf import router as ocrpdf_router
 from watermark import router as watermark_router
 from organizepdf import router as organizepdf_router
 from formpdf import router as formpdf_router
+from auth import router as auth_router
 
 app = FastAPI(title="SKAIDOC - AI PDF to Word Converter")
 
@@ -56,6 +57,7 @@ app.include_router(ocrpdf_router)
 app.include_router(watermark_router)
 app.include_router(organizepdf_router)
 app.include_router(formpdf_router)
+app.include_router(auth_router)
 
 UPLOAD_DIR = "temp_uploads"
 OUTPUT_DIR = "outputs"

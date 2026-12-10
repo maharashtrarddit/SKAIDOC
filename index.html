@@ -44,7 +44,7 @@ h1{font-size:clamp(30px,5vw,44px);font-weight:800;margin:0 0 14px;letter-spacing
 .hint{margin:16px 0 0;color:var(--muted);font-size:14px}
 .file{display:none;margin:0 auto;align-items:center;gap:14px;text-align:left;max-width:460px}
 .file.show{display:flex}
-.badge{flex:none;width:48px;height:58px;border-radius:6px;background:var(--grad);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.badge{flex:none;width:48px;height:58px;border-radius:6px;background:linear-gradient(135deg,#d92d30,#b01419);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
 .fname{font-weight:700;word-break:break-all}
 .fsize{color:var(--muted);font-size:13px}
 .link{margin-left:auto;background:none;border:0;color:var(--sky-dark);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
@@ -80,6 +80,7 @@ nav .menu a[aria-current]{background:var(--sky-soft);border-bottom:0}
 .list{list-style:none;margin:0 auto;padding:0;max-width:520px;text-align:left;display:none}
 .list.show{display:block}
 .list li{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.badge.alt{background:var(--grad)}
 .list .badge{width:34px;height:42px;font-size:11px}
 .list .fname{flex:1;font-size:14px}
 .ic{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--sky-dark);font-size:16px;font-weight:700;cursor:pointer}
@@ -148,6 +149,19 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 .sct .im{height:112px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#f4f2fb}
 .sct img{max-width:100%;max-height:112px;transition:transform .2s}
 .sct .n{position:absolute;top:12px;left:12px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.crstage{position:relative;display:inline-block;margin:14px auto 0;line-height:0;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:6px;box-shadow:0 2px 14px rgba(40,20,120,.2);background:#fff;touch-action:none;max-width:100%}
+.crstage canvas{display:block}
+.crbox{position:absolute;border:2px solid var(--sky);box-shadow:0 0 0 9999px rgba(28,20,70,.5);cursor:move;touch-action:none;box-sizing:border-box}
+.crbox i{position:absolute;width:20px;height:20px;background:#fff;border:2px solid var(--sky);border-radius:50%;box-sizing:border-box;touch-action:none}
+.crbox i.nw{left:-11px;top:-11px;cursor:nwse-resize}.crbox i.ne{right:-11px;top:-11px;cursor:nesw-resize}
+.crbox i.sw{left:-11px;bottom:-11px;cursor:nesw-resize}.crbox i.se{right:-11px;bottom:-11px;cursor:nwse-resize}
+.crbox i.n{left:calc(50% - 10px);top:-11px;cursor:ns-resize}.crbox i.s{left:calc(50% - 10px);bottom:-11px;cursor:ns-resize}
+.crbox i.w{left:-11px;top:calc(50% - 10px);cursor:ew-resize}.crbox i.e{right:-11px;top:calc(50% - 10px);cursor:ew-resize}
+.crinfo{margin-top:10px;color:var(--muted);font-size:14px}
+.crnums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:14px auto 0;text-align:left}
+.crnums label{font-weight:700;font-size:13px}
+.crnums input{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:inherit;font-weight:500;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.crnums input:focus-visible{outline:3px solid #3f22c4;outline-offset:2px}
 .ogws{position:fixed;inset:0;z-index:900;display:grid;grid-template-columns:minmax(0,1fr) 360px;background:var(--bg);color:var(--ink)}
 .ogws[hidden]{display:none}
 .ogmain{position:relative;min-width:0;min-height:0;display:flex}
@@ -640,7 +654,7 @@ function makeTool(c) {
   sec.innerHTML = `
     <div class="drop" id="${p}drop">
       <div id="${p}pick"><button class="btn" id="${p}choose" type="button">Select ${c.kind || "PDF"} file</button><p class="hint">or drop ${c.kind || "PDF"} here</p></div>
-      <div class="file" id="${p}file"><div class="badge">${c.badge || "PDF"}</div><div><div class="fname" id="${p}fname"></div><div class="fsize" id="${p}fsize"></div></div><button class="link" id="${p}remove" type="button">Remove</button></div>
+      <div class="file" id="${p}file"><div class="badge${c.badge && c.badge !== "PDF" ? " alt" : ""}">${c.badge || "PDF"}</div><div><div class="fname" id="${p}fname"></div><div class="fsize" id="${p}fsize"></div></div><button class="link" id="${p}remove" type="button">Remove</button></div>
       <div class="opts" id="${p}opts">${optsHtml}</div>
       <div class="actions" id="${p}actions"><button class="btn" id="${p}go" type="button">${c.go}</button></div>
       <div class="bar" id="${p}bar" aria-hidden="true"><i></i></div>
@@ -1132,7 +1146,7 @@ TEXT.speech = ["Speech to TEXT", "Speak into your microphone and watch your word
 TEXT.redact = ["Redact PDF", "Permanently black out sensitive text and images.", "Coming soon."];
 TEXT.compare = ["Compare PDF", "See the differences between two PDF files.", "Coming soon."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { scan: "Scan to PDF", remove: "Remove pages", extract: "Extract pages", organize: "Organize PDF", rotate: "Rotate PDF", pagenum: "Add page numbers", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const TITLES = { scan: "Scan to PDF", remove: "Remove pages", extract: "Extract pages", organize: "Organize PDF", crop: "Crop PDF", rotate: "Rotate PDF", pagenum: "Add page numbers", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
 const SECURITY = ["unlock", "protect", "sign", "redact", "compare"];
 const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
 
@@ -1144,7 +1158,7 @@ DDS.forEach(([d, b]) => { $(b).onclick = e => { e.stopPropagation(); setMenu(!$(
 document.addEventListener("click", e => { if (!DDS.some(([d]) => $(d).contains(e.target))) setMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = DDS.find(([d]) => $(d).classList.contains("open")); if (o) { setMenu(false); $(o[1]).focus(); } } });
 
-const PH = { watermark: ["Add watermark", "Stamp text or a logo on every page."], crop: ["Crop PDF", "Trim the margins of your pages."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], repair: ["Repair PDF", "Recover data from a damaged or corrupted PDF."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
+const PH = { watermark: ["Add watermark", "Stamp text or a logo on every page."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], repair: ["Repair PDF", "Recover data from a damaged or corrupted PDF."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
 Object.keys(PH).forEach(k => {
   TEXT[k] = [PH[k][0], PH[k][1], "Coming soon."]; TITLES[k] = PH[k][0];
   const sec = document.createElement("section"); sec.className = "panel"; sec.id = "p-" + k; sec.hidden = true;
@@ -1503,6 +1517,138 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
       say(e instanceof TypeError ? "Could not reach the server. Check that it is running (restart it after adding organizepdf.py), then try again. If it keeps failing, look for an error in the server window." : "Error: " + e.message, true);
     }
     finally { btn.disabled = !pages.length; btn.firstChild.textContent = "Organize "; q("bar").classList.remove("on"); }
+  };
+})();
+(function () {   // ---- Crop PDF: drag a frame over a preview, cut everything outside it ----
+  TEXT.crop = ["Crop PDF", "Trim the margins of your pages.", "Drag the frame to choose the area to keep."];
+  const q = k => $("cr" + k), WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js", MIN = 0.05;
+  const sec = document.createElement("section");
+  sec.className = "panel"; sec.id = "p-crop"; sec.hidden = true;
+  sec.innerHTML = `
+    <div class="drop" id="crdrop">
+      <div id="crpick"><button class="btn" id="crchoose" type="button">Select PDF file</button><p class="hint">or drop PDF here</p></div>
+      <div id="crwork" hidden>
+        <div class="file show"><div class="badge">PDF</div><div><div class="fname" id="crfname"></div><div class="fsize" id="crfsize"></div></div><button class="link" id="crremove" type="button">Remove</button></div>
+        <p class="hint" style="margin:16px 0 0">Drag the frame, its edges or its corners to choose the area to keep.</p>
+        <div class="crstage" id="crstage"><canvas id="crcanvas"></canvas>
+          <div class="crbox" id="crbox" role="group" aria-label="Crop frame"><i class="nw" data-h="nw"></i><i class="n" data-h="n"></i><i class="ne" data-h="ne"></i><i class="w" data-h="w"></i><i class="e" data-h="e"></i><i class="sw" data-h="sw"></i><i class="s" data-h="s"></i><i class="se" data-h="se"></i></div></div>
+        <div class="crinfo" id="crinfo" aria-live="polite"></div>
+        <div class="crnums">
+          <label>Cut left %<input type="number" id="crnl" min="0" max="95" step="1" inputmode="numeric"></label>
+          <label>Cut top %<input type="number" id="crnt" min="0" max="95" step="1" inputmode="numeric"></label>
+          <label>Cut right %<input type="number" id="crnr" min="0" max="95" step="1" inputmode="numeric"></label>
+          <label>Cut bottom %<input type="number" id="crnb" min="0" max="95" step="1" inputmode="numeric"></label>
+        </div>
+        <div class="opts show"><label>Pages to crop<input type="text" id="crpages" placeholder="All pages" autocomplete="off"><small>The preview shows page 1. Leave empty to crop every page, or type <b>2-5</b>, <b>1, 3, 7</b>, <b>odd</b> or <b>even</b>. Cropping hides the outside area; it does not erase it from the file.</small></label></div>
+        <div class="actions show" id="cractions"><button class="btn" id="crgo" type="button">Crop PDF</button></div>
+      </div>
+      <div class="bar" id="crbar" aria-hidden="true"><i></i></div>
+      <div class="status" id="crstatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="points"><span>Drag a frame over your page</span><span>Crop all pages or only some</span><span>Up to 50 MB per file</span></div>
+    <input type="file" id="crinput" accept="application/pdf,.pdf" hidden>`;
+  document.querySelector(".stage").appendChild(sec);
+
+  let file = null, cut = { l: 0, t: 0, r: 0, b: 0 }, token = 0;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const say = (m, err) => { q("status").className = "status" + (err ? " err" : ""); q("status").textContent = m || ""; };
+  const clearDl = () => { const d = q("dl"); if (d) d.remove(); q("go").style.display = ""; };
+  const sz = n => n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(1) + " MB";
+
+  function paint() {
+    const b = q("box").style;
+    b.left = cut.l * 100 + "%"; b.top = cut.t * 100 + "%"; b.right = cut.r * 100 + "%"; b.bottom = cut.b * 100 + "%";
+    ["l", "t", "r", "b"].forEach(k => { const el = q("n" + k); if (document.activeElement !== el) el.value = Math.round(cut[k] * 100); });
+    q("info").textContent = "Keeping " + Math.round((1 - cut.l - cut.r) * 100) + "% wide × " + Math.round((1 - cut.t - cut.b) * 100) + "% high of each page";
+  }
+  ["l", "t", "r", "b"].forEach(k => q("n" + k).addEventListener("input", () => {
+    const v = clamp((parseFloat(q("n" + k).value) || 0) / 100, 0, 1 - MIN), other = { l: "r", r: "l", t: "b", b: "t" }[k];
+    cut[k] = Math.min(v, 1 - MIN - cut[other]); clearDl(); say(""); paint();
+  }));
+
+  q("box").addEventListener("pointerdown", e => {
+    e.preventDefault();
+    const box = q("box"), h = (e.target.dataset && e.target.dataset.h) || "move", rect = q("stage").getBoundingClientRect();
+    const x0 = e.clientX, y0 = e.clientY, c0 = { ...cut };
+    try { box.setPointerCapture(e.pointerId); } catch (_) {}
+    const mv = ev => {
+      const dx = (ev.clientX - x0) / rect.width, dy = (ev.clientY - y0) / rect.height, c = { ...c0 };
+      if (h === "move") {
+        const w = 1 - c0.l - c0.r, hh = 1 - c0.t - c0.b;
+        c.l = clamp(c0.l + dx, 0, 1 - w); c.r = Math.max(0, 1 - w - c.l);
+        c.t = clamp(c0.t + dy, 0, 1 - hh); c.b = Math.max(0, 1 - hh - c.t);
+      } else {
+        if (h.includes("w")) c.l = clamp(c0.l + dx, 0, 1 - MIN - c.r);
+        if (h.includes("e")) c.r = clamp(c0.r - dx, 0, 1 - MIN - c.l);
+        if (h.includes("n")) c.t = clamp(c0.t + dy, 0, 1 - MIN - c.b);
+        if (h.includes("s")) c.b = clamp(c0.b - dy, 0, 1 - MIN - c.t);
+      }
+      cut = c; clearDl(); say(""); paint();
+    };
+    const up = () => { box.removeEventListener("pointermove", mv); box.removeEventListener("pointerup", up); box.removeEventListener("pointercancel", up); };
+    box.addEventListener("pointermove", mv); box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  });
+
+  function reset() {
+    token++; file = null; cut = { l: 0, t: 0, r: 0, b: 0 }; q("input").value = ""; q("pages").value = "";
+    q("work").hidden = true; q("pick").style.display = ""; clearDl(); say("");
+  }
+  async function load(f) {
+    if (!f) return;
+    if (!(f.type === "application/pdf" || /\.pdf$/i.test(f.name))) { say("Please choose a PDF file.", true); return; }
+    if (!window.pdfjsLib) { say("The PDF viewer could not load. Check your internet connection and reload.", true); return; }
+    reset(); const my = token; say("Reading your PDF…");
+    try {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER;
+      const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+      const pg = await doc.getPage(1), v0 = pg.getViewport({ scale: 1 });
+      if (my !== token) return;
+      const maxW = Math.max(220, Math.min(460, (q("drop").clientWidth || 460) - 48)), maxH = Math.max(260, Math.round(innerHeight * 0.55));
+      const k = Math.min(maxW / v0.width, maxH / v0.height), dpr = Math.min(window.devicePixelRatio || 1, 2), vp = pg.getViewport({ scale: k * dpr });
+      const cv = q("canvas"); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+      cv.style.width = Math.round(v0.width * k) + "px"; cv.style.height = Math.round(v0.height * k) + "px";
+      await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      if (my !== token) return;
+      file = f; q("fname").textContent = f.name; q("fsize").textContent = doc.numPages + " page" + (doc.numPages === 1 ? "" : "s") + " · " + sz(f.size);
+      q("pick").style.display = "none"; q("work").hidden = false; cut = { l: 0, t: 0, r: 0, b: 0 }; paint(); say("");
+    } catch (e) {
+      say(e && e.name === "PasswordException" ? "This PDF is password protected. Unlock it first, then try again." : "This PDF could not be opened. It may be damaged.", true);
+    }
+  }
+
+  q("choose").onclick = () => q("input").click();
+  q("input").onchange = () => load(q("input").files[0]);
+  q("remove").onclick = reset;
+  const dz = q("drop");
+  ["dragenter", "dragover"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", ev => { if (ev.dataTransfer.files && ev.dataTransfer.files.length) load(ev.dataTransfer.files[0]); });
+
+  q("go").onclick = async () => {
+    if (!file) return;
+    if (!cut.l && !cut.t && !cut.r && !cut.b) { say("Drag the frame to choose the area to keep first.", true); return; }
+    const btn = q("go"); btn.disabled = true; btn.textContent = "Cropping…";
+    q("bar").classList.add("on"); say("Cropping your pages…");
+    try {
+      const fd = new FormData();
+      fd.append("file", file, file.name);
+      ["l", "t", "r", "b"].forEach((k, i) => fd.append(["left", "top", "right", "bottom"][i], cut[k].toFixed(5)));
+      fd.append("pages", q("pages").value);
+      const res = await fetch("/crop-pdf", { method: "POST", body: fd });
+      if (!res.ok) {
+        let m = "Could not crop the PDF.";
+        try { const j = await res.json(); m = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j); } catch (_) { m = "Server error (" + res.status + ")."; }
+        throw new Error(m);
+      }
+      const name = serverName(res, file.name.replace(/\.pdf$/i, "") + "_cropped.pdf"), note = res.headers.get("X-Note") || "";
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.id = "crdl"; a.className = "btn"; a.href = url; a.download = name; a.textContent = "Download cropped PDF";
+      btn.style.display = "none"; q("actions").appendChild(a);
+      say("Done. " + note); a.click();
+    } catch (e) {
+      say(e instanceof TypeError ? "Could not reach the server. Check that it is running (restart it after adding croppdf.py), then try again." : "Error: " + e.message, true);
+    } finally { btn.disabled = false; btn.textContent = "Crop PDF"; q("bar").classList.remove("on"); }
   };
 })();
 function showTab() {

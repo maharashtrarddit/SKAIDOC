@@ -67,7 +67,7 @@ def start_session(request: Request, response: Response, user_id: int):
         )
     response.set_cookie(
         COOKIE, token, max_age=SESSION_SECONDS, httponly=True, samesite="lax",
-        secure=request.url.scheme == "https",
+        secure="https" in (request.url.scheme, request.headers.get("x-forwarded-proto")),
     )
 
 

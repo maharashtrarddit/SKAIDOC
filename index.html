@@ -606,7 +606,16 @@ const TOOLS = [
     work: "Unlocking your PDF…",
     text: ["Unlock PDF", "Remove the password from a protected PDF.", "You need to know the password to unlock it."],
     opts: [{ name: "password", label: "Password of the PDF", type: "password", required: true, max: 40, placeholder: "Type the password", hint: "The password you type when you open the file." }],
-    points: ["Removes the open-password", "Your original file is not changed", "Up to 50 MB per file"] }
+    points: ["Removes the open-password", "Your original file is not changed", "Up to 50 MB per file"] },
+  { key: "pagenum", p: "pn", url: "/add-page-numbers", go: "Add page numbers", busy: "Numbering…", dl: "Download numbered PDF", ext: ".pdf",
+    work: "Adding page numbers…",
+    text: ["Add Page Numbers", "Number every page of your PDF.", "Choose where the numbers go and how they look."],
+    opts: [{ name: "position", label: "Position", choices: [["bottom-center", "Bottom center"], ["bottom-right", "Bottom right"], ["bottom-left", "Bottom left"], ["top-center", "Top center"], ["top-right", "Top right"], ["top-left", "Top left"]] },
+           { name: "style", label: "Number style", choices: [["n", "1, 2, 3"], ["page", "Page 1, Page 2"], ["of", "Page 1 of 10"], ["slash", "1 / 10"], ["dash", "- 1 -"]] },
+           { name: "size", label: "Size", choices: [["medium", "Medium"], ["small", "Small"], ["large", "Large"]] },
+           { name: "start", label: "First number", type: "text", placeholder: "1", hint: "Leave empty to start at 1." },
+           { name: "pages", label: "Pages to number", type: "text", placeholder: "All pages", hint: "Leave empty to number every page. Type <b>2-last</b> to skip the first page, or <b>1, 3, 5-7</b>." }],
+    points: ["Pick any corner or the center", "Skip the cover page if you like", "Up to 50 MB per file"] }
 ];
 
 function serverName(res, fallback) {
@@ -619,7 +628,7 @@ function serverName(res, fallback) {
 
 function makeTool(c) {
   const p = c.p, id = k => $(p + k);
-  const optsHtml = c.opts.map(o => (o.type === "text" || o.type === "password") ? `<label>${o.label}<input type="${o.type}" id="${p}o_${o.name}" placeholder="${o.placeholder || ""}" autocomplete="${o.type === "password" ? "new-password" : "off"}"${o.max ? ` maxlength="${o.max}"` : ""}>${o.hint ? `<small>${o.hint}</small>` : ""}</label>` : `<label>${o.label}<select id="${p}o_${o.name}">${o.choices.map(([v, t], i) => `<option value="${v}"${i === 0 ? " selected" : ""}>${t}</option>`).join("")}</select></label>`).join("");
+  const optsHtml = c.opts.map(o => (o.type === "text" || o.type === "password") ? `<label>${o.label}<input type="${o.type}" id="${p}o_${o.name}" placeholder="${o.placeholder || ""}" autocomplete="${o.type === "password" ? "new-password" : "off"}"${o.max ? ` maxlength="${o.max}"` : ""}>${o.hint ? `<small>${o.hint}</small>` : ""}</label>` : `<label>${o.label}<select id="${p}o_${o.name}">${o.choices.map(([v, t], i) => `<option value="${v}"${i === 0 ? " selected" : ""}>${t}</option>`).join("")}</select>${o.hint ? `<small>${o.hint}</small>` : ""}</label>`).join("");
   const sec = document.createElement("section");
   sec.className = "panel"; sec.id = "p-" + c.key; sec.hidden = true;
   sec.innerHTML = `
@@ -1117,7 +1126,7 @@ TEXT.speech = ["Speech to TEXT", "Speak into your microphone and watch your word
 TEXT.redact = ["Redact PDF", "Permanently black out sensitive text and images.", "Coming soon."];
 TEXT.compare = ["Compare PDF", "See the differences between two PDF files.", "Coming soon."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { scan: "Scan to PDF", remove: "Remove pages", extract: "Extract pages", organize: "Organize PDF", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const TITLES = { scan: "Scan to PDF", remove: "Remove pages", extract: "Extract pages", organize: "Organize PDF", pagenum: "Add page numbers", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
 const SECURITY = ["unlock", "protect", "sign", "redact", "compare"];
 const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
 
@@ -1129,7 +1138,7 @@ DDS.forEach(([d, b]) => { $(b).onclick = e => { e.stopPropagation(); setMenu(!$(
 document.addEventListener("click", e => { if (!DDS.some(([d]) => $(d).contains(e.target))) setMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = DDS.find(([d]) => $(d).classList.contains("open")); if (o) { setMenu(false); $(o[1]).focus(); } } });
 
-const PH = { rotate: ["Rotate PDF", "Turn pages the right way up."], pagenum: ["Add page numbers", "Number every page of your PDF."], watermark: ["Add watermark", "Stamp text or a logo on every page."], crop: ["Crop PDF", "Trim the margins of your pages."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], repair: ["Repair PDF", "Recover data from a damaged or corrupted PDF."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
+const PH = { rotate: ["Rotate PDF", "Turn pages the right way up."], watermark: ["Add watermark", "Stamp text or a logo on every page."], crop: ["Crop PDF", "Trim the margins of your pages."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], repair: ["Repair PDF", "Recover data from a damaged or corrupted PDF."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
 Object.keys(PH).forEach(k => {
   TEXT[k] = [PH[k][0], PH[k][1], "Coming soon."]; TITLES[k] = PH[k][0];
   const sec = document.createElement("section"); sec.className = "panel"; sec.id = "p-" + k; sec.hidden = true;

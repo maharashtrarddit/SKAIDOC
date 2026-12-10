@@ -640,7 +640,14 @@ const TOOLS = [
     work: "Repairing your PDF…",
     text: ["Repair PDF", "Recover data from a damaged or corrupted PDF.", "Fixes files that will not open, were cut off, or show errors."],
     opts: [],
-    points: ["Rebuilds a broken file structure", "Recovers the pages that are still there", "Up to 50 MB per file"] }
+    points: ["Rebuilds a broken file structure", "Recovers the pages that are still there", "Up to 50 MB per file"] },
+  { key: "ocr", p: "oc", url: "/ocr-pdf", go: "Read text (OCR)", busy: "Reading…", dl: "Download searchable PDF", ext: ".pdf",
+    slow: true, slowMsg: "Reading your pages. This can take a few minutes for long files, please keep this page open.",
+    text: ["OCR PDF", "Make scanned PDFs searchable and selectable.", "Reads the text on scanned pages and adds it invisibly, so you can search and copy it."],
+    opts: [{ name: "language", label: "Language of the text", hint: "Choose the language that is printed on the pages. Pick two for mixed text.", choices: [["eng", "English"], ["hin", "Hindi"], ["mar", "Marathi"], ["eng+hin", "English + Hindi"], ["eng+mar", "English + Marathi"], ["guj", "Gujarati"], ["spa", "Spanish"], ["fra", "French"], ["deu", "German"], ["ara", "Arabic"]] },
+           { name: "quality", label: "Quality", hint: "High reads small or faint print better, but is slower.", choices: [["standard", "Standard (faster)"], ["high", "High (slower, more accurate)"]] },
+           { name: "pages", label: "Pages to read", type: "text", placeholder: "All pages", hint: "Leave empty for every page. Pages that already have text are left as they are. Up to 40 pages are read at a time, so for longer files type a range like <b>1-40</b>." }],
+    points: ["Search and copy scanned text", "Pages that already have text stay as they are", "Up to 40 pages at a time"] }
 ];
 
 function serverName(res, fallback) {
@@ -1151,7 +1158,7 @@ TEXT.speech = ["Speech to TEXT", "Speak into your microphone and watch your word
 TEXT.redact = ["Redact PDF", "Permanently black out sensitive text and images.", "Coming soon."];
 TEXT.compare = ["Compare PDF", "See the differences between two PDF files.", "Coming soon."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { scan: "Scan to PDF", remove: "Remove pages", extract: "Extract pages", organize: "Organize PDF", repair: "Repair PDF", crop: "Crop PDF", rotate: "Rotate PDF", pagenum: "Add page numbers", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const TITLES = { scan: "Scan to PDF", remove: "Remove pages", extract: "Extract pages", organize: "Organize PDF", ocr: "OCR PDF", repair: "Repair PDF", crop: "Crop PDF", rotate: "Rotate PDF", pagenum: "Add page numbers", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
 const SECURITY = ["unlock", "protect", "sign", "redact", "compare"];
 const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
 
@@ -1163,7 +1170,7 @@ DDS.forEach(([d, b]) => { $(b).onclick = e => { e.stopPropagation(); setMenu(!$(
 document.addEventListener("click", e => { if (!DDS.some(([d]) => $(d).contains(e.target))) setMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = DDS.find(([d]) => $(d).classList.contains("open")); if (o) { setMenu(false); $(o[1]).focus(); } } });
 
-const PH = { watermark: ["Add watermark", "Stamp text or a logo on every page."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."], ocr: ["OCR PDF", "Make scanned PDFs searchable and selectable."] };
+const PH = { watermark: ["Add watermark", "Stamp text or a logo on every page."], edit: ["Edit PDF", "Change text and add shapes to your PDF."], forms: ["PDF Forms", "Create and fill in PDF form fields."] };
 Object.keys(PH).forEach(k => {
   TEXT[k] = [PH[k][0], PH[k][1], "Coming soon."]; TITLES[k] = PH[k][0];
   const sec = document.createElement("section"); sec.className = "panel"; sec.id = "p-" + k; sec.hidden = true;

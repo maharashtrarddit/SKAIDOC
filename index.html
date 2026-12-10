@@ -259,6 +259,42 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 .authswitch{margin:16px 0 0;text-align:center;font-size:14px;color:var(--muted)}
 @media (max-width:1240px){header{height:auto;flex-wrap:wrap;padding:10px 16px 0;gap:4px 16px}header nav{order:4;width:100%;flex-wrap:wrap;gap:0 18px}header nav>a,header .ddbtn{padding:10px 0}}
 @media (max-width:420px){.authbar button{padding:8px 11px}.authname{display:none}header .logo img{height:32px}}
+#home[hidden],.backhome[hidden]{display:none}
+body.home main{padding:0 0 56px}
+body.home main>h1,body.home main>.sub,body.home .stage{display:none}
+.backhome{display:inline-block;margin:-30px 0 18px;font-weight:700;font-size:14px;color:var(--sky-dark);text-decoration:none}
+.backhome:hover{text-decoration:underline}
+.hero{padding:60px 20px 34px}
+.hero h2{margin:0 auto 14px;max-width:820px;font-size:clamp(32px,5vw,52px);line-height:1.15;letter-spacing:-1.2px;font-weight:800}
+.hero h2 span{display:block;width:fit-content;margin:0 auto;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 auto;max-width:600px;font-size:18px;line-height:1.6;color:var(--muted)}
+.search{display:flex;align-items:center;gap:10px;max-width:560px;margin:30px auto 0;padding:0 20px;background:#fff;border:2px solid var(--line);border-radius:40px;box-shadow:0 12px 32px rgba(70,40,170,.1)}
+.search:focus-within{border-color:var(--sky)}
+.search input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:17px;padding:17px 0;background:none;color:var(--ink)}
+.search svg{flex:none;color:var(--muted)}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.chips button{font:inherit;font-weight:700;font-size:14px;padding:9px 18px;border-radius:30px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chips button:hover{border-color:var(--sky)}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px;text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.tool{position:relative;display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s}
+.tool[hidden]{display:none}
+a.tool:hover,a.tool:focus-visible{transform:translateY(-4px);border-color:var(--sky);box-shadow:0 16px 32px rgba(70,40,170,.15)}
+.tool svg{width:44px;height:44px;display:block;margin-bottom:14px}
+.tool b{display:block;font-size:17px;margin-bottom:6px}
+.tool small{display:block;font-size:14px;line-height:1.5;color:var(--muted)}
+.tool.soon{opacity:.6;background:#fbfaff}
+.tool em{position:absolute;top:16px;right:16px;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:var(--sky-soft);color:var(--sky-dark)}
+.none{text-align:center;color:var(--muted);padding:30px 0}
+.how{margin-top:56px;text-align:center}
+.how h3{font-size:28px;margin:0 0 24px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 20px;color:var(--muted);font-size:14px;line-height:1.6}
+.steps i{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 12px;border-radius:50%;background:var(--grad);color:#fff;font-style:normal;font-weight:800}
+.steps b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+@media (max-width:700px){.hero{padding:34px 20px 26px}.steps{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool{padding:16px 14px}.tool svg{width:36px;height:36px}.tool b{font-size:15px}.tool small{font-size:12.5px}.tool em{top:10px;right:10px}}
+@media (max-width:360px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -386,6 +422,30 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 </dialog>
 
 <main>
+  <div id="home" hidden>
+    <div class="hero">
+      <h2>Every document tool you need, <span>in one place</span></h2>
+      <p>Convert, organize, edit and protect your PDF files. Convert PDF to Word in Marathi, Hindi and English.</p>
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="hsearch" placeholder="Search tools, e.g. merge, word" aria-label="Search tools" autocomplete="off">
+      </div>
+      <div class="chips" id="hchips" role="group" aria-label="Tool categories"></div>
+    </div>
+    <div class="wrap">
+      <div class="grid" id="hgrid"></div>
+      <p class="none" id="hnone" role="status" hidden>No tool matches your search.</p>
+      <div class="how">
+        <h3>How it works</h3>
+        <div class="steps">
+          <div><i>1</i><b>Choose a tool</b>Pick what you want to do from the list above.</div>
+          <div><i>2</i><b>Add your file</b>Select it from your device or drag and drop it.</div>
+          <div><i>3</i><b>Download</b>Get your finished file in a click.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <a class="backhome" id="backhome" href="#home">&larr; All tools</a>
   <h1 id="h1">PDF to WORD Converter</h1>
   <p class="sub"><span id="sub">Convert standard and scanned PDFs into editable Word documents using AI.</span>
     <small id="small">Works with <b>Marathi, Hindi and English</b>.</small></p>
@@ -1999,21 +2059,100 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
   };
   window.SKAIDOC_FORMS = { say, setFile: load };
 })();
+(function () {   // ---- Home page: all tools as cards, with search and categories ----
+  const CATS = [["all", "All tools"], ["convert", "Convert"], ["organize", "Organize"], ["edit", "Edit"], ["secure", "Optimize & Secure"], ["voice", "Voice"]];
+  // [tool, category, description, extra search words]
+  const LIST = [
+    ["word", "convert", "Turn PDFs and scans into editable Word files.", "doc docx marathi hindi"],
+    ["merge", "organize", "Combine several PDFs into one.", "join combine"],
+    ["split", "organize", "Separate one PDF into several files.", "cut"],
+    ["compress", "secure", "Make your PDF file smaller.", "reduce size"],
+    ["jpgpdf", "convert", "Turn pictures into a PDF.", "image photo png"],
+    ["wordpdf", "convert", "Save Word documents as PDF.", "doc docx"],
+    ["ppt", "convert", "Turn PDF pages into slides.", "powerpoint pptx"],
+    ["excel", "convert", "Pull PDF tables into a spreadsheet.", "xlsx sheet"],
+    ["image", "convert", "Save PDF pages as JPG or PNG.", "jpg png picture"],
+    ["pptpdf", "convert", "Save slides as PDF.", "ppt pptx"],
+    ["xlpdf", "convert", "Save spreadsheets as PDF.", "xlsx sheet"],
+    ["organize", "organize", "Reorder, rotate and delete pages.", "arrange sort"],
+    ["remove", "organize", "Delete pages you do not need.", "delete"],
+    ["extract", "organize", "Keep only the pages you choose.", "pull"],
+    ["scan", "organize", "Photograph papers and make a PDF.", "camera"],
+    ["forms", "edit", "Fill in forms or add new fields.", "fill field checkbox"],
+    ["rotate", "edit", "Turn pages the right way up.", "turn"],
+    ["pagenum", "edit", "Number the pages of your PDF.", "numbers"],
+    ["watermark", "edit", "Stamp text or a logo on pages.", "stamp logo"],
+    ["crop", "edit", "Trim the margins of your pages.", "margin trim"],
+    ["sign", "secure", "Add your digital signature (DSC).", "dsc signature certificate"],
+    ["protect", "secure", "Lock your PDF with a password.", "password encrypt"],
+    ["unlock", "secure", "Remove a PDF password you know.", "password decrypt"],
+    ["ocr", "secure", "Make scanned PDFs searchable.", "scan text recognise"],
+    ["repair", "secure", "Try to recover a damaged PDF.", "fix broken"],
+    ["audio", "voice", "Turn a recording into a Word file.", "transcribe mp3"],
+    ["speech", "voice", "Speak and see your words as text.", "mic dictate typing"],
+    ["edit", "edit", "Change text and add shapes.", "", true],
+    ["redact", "secure", "Black out private information.", "", true],
+    ["compare", "secure", "See what changed between two PDFs.", "", true]
+  ];
+  const MIC = '<svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#7b3cf6"/><rect x="11" y="6" width="6" height="11" rx="3" fill="#fff"/><path d="M8.5 14a5.5 5.5 0 0 0 11 0M14 19.5V23" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const grid = $("hgrid"), search = $("hsearch");
+  let cat = "all";
+  const cards = LIST.map(([key, group, desc, words, soon]) => {
+    const el = document.createElement(soon ? "div" : "a"); el.className = "tool" + (soon ? " soon" : "");
+    if (!soon) el.href = "#" + key;
+    const icon = document.querySelector('.menu a[href="#' + key + '"] svg');
+    if (icon) el.appendChild(icon.cloneNode(true)); else el.innerHTML = MIC;
+    const b = document.createElement("b"); b.textContent = TITLES[key];
+    const s = document.createElement("small"); s.textContent = desc;
+    el.append(b, s);
+    if (soon) { const e = document.createElement("em"); e.textContent = "Soon"; el.appendChild(e); }
+    grid.appendChild(el);
+    return { el, group, text: (TITLES[key] + " " + desc + " " + words).toLowerCase() };
+  });
+  function filter() {
+    const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    cards.forEach(c => {   // a search looks through every category
+      const on = terms.length ? terms.every(t => c.text.includes(t)) : cat === "all" || c.group === cat;
+      c.el.hidden = !on; if (on) shown++;
+    });
+    $("hnone").hidden = shown > 0;
+  }
+  CATS.forEach(([id, name]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", String(id === cat));
+    b.onclick = () => { cat = id; search.value = ""; [...$("hchips").children].forEach(x => x.setAttribute("aria-pressed", String(x === b))); filter(); };
+    $("hchips").appendChild(b);
+  });
+  search.addEventListener("input", filter);
+  search.addEventListener("keydown", e => {   // Enter opens the best match
+    if (e.key !== "Enter" || !search.value.trim()) return;
+    const q = search.value.trim().toLowerCase(), hits = cards.filter(c => !c.el.hidden && c.el.href);
+    const best = hits.find(c => c.el.querySelector("b").textContent.toLowerCase().includes(q)) || hits[0];
+    if (best) location.hash = best.el.getAttribute("href");
+  });
+})();
 function showTab() {
   const h = location.hash.slice(1);
-  const m = TITLES[h] ? h : "word";
+  const home = !TITLES[h];
+  const m = home ? "" : h;
+  document.body.classList.toggle("home", home);
+  $("home").hidden = !home;
+  $("backhome").hidden = home;
   Object.keys(TITLES).forEach(k => {
     $("p-" + k).hidden = k !== m;
     const a = $("t-" + k);
     if (k === m) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+  window.scrollTo(0, 0);
   $("ddbtn").classList.toggle("cur", CONVERT.includes(m));
   $("ddbtn2").classList.toggle("cur", SECURITY.includes(m) || MORE.includes(m));
   document.querySelectorAll(".menu a").forEach(x => { if (x.getAttribute("href") === "#" + m) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
-  $("h1").textContent = TEXT[m][0];
-  $("sub").textContent = TEXT[m][1];
-  $("small").innerHTML = TEXT[m][2];
-  document.title = TITLES[m] + " – SKAIDOC";
+  if (!home) {
+    $("h1").textContent = TEXT[m][0];
+    $("sub").textContent = TEXT[m][1];
+    $("small").innerHTML = TEXT[m][2];
+  }
+  document.title = home ? "SKAIDOC – PDF and document tools" : TITLES[m] + " – SKAIDOC";
   setMenu(false);
 }
 window.addEventListener("hashchange", showTab);

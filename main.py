@@ -17,6 +17,7 @@ from scantopdf import router as scantopdf_router
 from extractpages import router as extractpages_router
 from protectpdf import router as protectpdf_router
 from unlockpdf import router as unlockpdf_router
+from pagenum import router as pagenum_router
 from organizepdf import router as organizepdf_router
 
 app = FastAPI(title="SKAIDOC - AI PDF to Word Converter")
@@ -41,6 +42,7 @@ app.include_router(scantopdf_router)
 app.include_router(extractpages_router)
 app.include_router(protectpdf_router)
 app.include_router(unlockpdf_router)
+app.include_router(pagenum_router)
 app.include_router(organizepdf_router)
 
 UPLOAD_DIR = "temp_uploads"

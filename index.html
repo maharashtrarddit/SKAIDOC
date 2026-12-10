@@ -217,6 +217,7 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 .scb button:hover{background:#f4f2fb}.scb button:disabled{opacity:.35;cursor:default}
 .scb button:focus-visible{outline:3px solid #3f22c4;outline-offset:2px}
 #ddmenu2 .mh:not(:first-child){margin-top:0;border-top:0}
+#ddmenu2 .mcol a+.mh{margin-top:6px;border-top:1px solid var(--line)}
 @media (max-width:1100px){#ddmenu2{grid-template-columns:repeat(2,auto)}}
 @media (max-width:640px){#ddmenu2{grid-template-columns:1fr;gap:0}}
 .fmpage{position:relative;max-width:820px;margin:0 auto 22px;background:#fff;box-shadow:0 2px 14px rgba(40,20,120,.18);container-type:inline-size;text-align:left}
@@ -361,7 +362,6 @@ a.tool:hover,a.tool:focus-visible{transform:translateY(-4px);border-color:var(--
     <a href="#merge" id="t-merge">Merge PDF</a>
     <a href="#split" id="t-split">Split PDF</a>
     <a href="#compress" id="t-compress">Compress PDF</a>
-    <a href="#audio" id="t-audio">Audio File to Text File</a>
     <a href="#speech" id="t-speech">Speech to Text</a>
     <div class="dd" id="dd2">
       <button class="ddbtn" id="ddbtn2" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="ddmenu2">ALL DOC Tools <span aria-hidden="true">&#9662;</span></button>
@@ -380,6 +380,8 @@ a.tool:hover,a.tool:focus-visible{transform:translateY(-4px);border-color:var(--
         <a href="#compress"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#s-compress"/></svg>Compress PDF</a>
         <a href="#repair" id="t-repair"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#s-repair"/></svg>Repair PDF</a>
         <a href="#ocr" id="t-ocr"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><use href="#s-ocr"/></svg>OCR PDF</a>
+        <div class="mh">Voice</div>
+        <a href="#audio" id="t-audio"><svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#7b3cf6"/><rect x="11" y="6" width="6" height="11" rx="3" fill="#fff"/><path d="M8.5 14a5.5 5.5 0 0 0 11 0M14 19.5V23" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>Audio File to Text File</a>
         </div>
         <div class="mcol">
         <div class="mh">PDF Security</div>
@@ -717,7 +719,7 @@ const TOOLS = [
     accept: ".mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.webm,.mp4,.mpeg,.mpga,audio/*",
     exts: /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|wma|webm|mp4|mpeg|mpga)$/i,
     bad: "Please choose an audio file (MP3, WAV, M4A, etc.).",
-    text: ["AUDIO to WORD Converter", "Upload a recording, speak into your microphone, or paste a link.", "Works with <b>Marathi, Hindi, English and 95+ more languages</b>."],
+    text: ["AUDIO FILE to TEXT FILE Converter", "Upload a recording, speak into your microphone, or paste a link.", "Works with <b>Marathi, Hindi, English and 95+ more languages</b>."],
     opts: [{ name: "language", label: "Spoken language", choices: [["auto", "Detect automatically"], ["mr", "Marathi"], ["hi", "Hindi"], ["en", "English"], ["af", "Afrikaans"], ["sq", "Albanian"], ["am", "Amharic"], ["ar", "Arabic"], ["hy", "Armenian"], ["as", "Assamese"], ["az", "Azerbaijani"], ["ba", "Bashkir"], ["eu", "Basque"], ["be", "Belarusian"], ["bn", "Bengali"], ["bs", "Bosnian"], ["br", "Breton"], ["bg", "Bulgarian"], ["my", "Burmese"], ["yue", "Cantonese"], ["ca", "Catalan"], ["zh", "Chinese"], ["hr", "Croatian"], ["cs", "Czech"], ["da", "Danish"], ["nl", "Dutch"], ["et", "Estonian"], ["fo", "Faroese"], ["fi", "Finnish"], ["fr", "French"], ["gl", "Galician"], ["ka", "Georgian"], ["de", "German"], ["el", "Greek"], ["gu", "Gujarati"], ["ht", "Haitian Creole"], ["ha", "Hausa"], ["haw", "Hawaiian"], ["he", "Hebrew"], ["hu", "Hungarian"], ["is", "Icelandic"], ["id", "Indonesian"], ["it", "Italian"], ["ja", "Japanese"], ["jw", "Javanese"], ["kn", "Kannada"], ["kk", "Kazakh"], ["km", "Khmer"], ["ko", "Korean"], ["lo", "Lao"], ["la", "Latin"], ["lv", "Latvian"], ["ln", "Lingala"], ["lt", "Lithuanian"], ["lb", "Luxembourgish"], ["mk", "Macedonian"], ["mg", "Malagasy"], ["ms", "Malay"], ["ml", "Malayalam"], ["mt", "Maltese"], ["mi", "Maori"], ["mn", "Mongolian"], ["ne", "Nepali"], ["no", "Norwegian"], ["nn", "Nynorsk"], ["oc", "Occitan"], ["ps", "Pashto"], ["fa", "Persian"], ["pl", "Polish"], ["pt", "Portuguese"], ["pa", "Punjabi"], ["ro", "Romanian"], ["ru", "Russian"], ["sa", "Sanskrit"], ["sr", "Serbian"], ["sn", "Shona"], ["sd", "Sindhi"], ["si", "Sinhala"], ["sk", "Slovak"], ["sl", "Slovenian"], ["so", "Somali"], ["es", "Spanish"], ["su", "Sundanese"], ["sw", "Swahili"], ["sv", "Swedish"], ["tl", "Tagalog"], ["tg", "Tajik"], ["ta", "Tamil"], ["tt", "Tatar"], ["te", "Telugu"], ["th", "Thai"], ["bo", "Tibetan"], ["tr", "Turkish"], ["tk", "Turkmen"], ["uk", "Ukrainian"], ["ur", "Urdu"], ["uz", "Uzbek"], ["vi", "Vietnamese"], ["cy", "Welsh"], ["yi", "Yiddish"], ["yo", "Yoruba"]] },
            { name: "timestamps", label: "Time stamps", choices: [["no", "No: clean text only"], ["yes", "Yes: add [mm:ss] before each paragraph"]] }],
     points: ["Upload, record or paste a link", "100 languages supported", "Up to 60 minutes"] },
@@ -1312,7 +1314,7 @@ TEXT.speech = ["Speech to TEXT", "Speak into your microphone and watch your word
 TEXT.redact = ["Redact PDF", "Permanently black out sensitive text and images.", "Coming soon."];
 TEXT.compare = ["Compare PDF", "See the differences between two PDF files.", "Coming soon."];
 TOOLS.forEach(t => { TEXT[t.key] = t.text; });
-const TITLES = { scan: "Scan to PDF", remove: "Remove pages", extract: "Extract pages", organize: "Organize PDF", ocr: "OCR PDF", repair: "Repair PDF", crop: "Crop PDF", rotate: "Rotate PDF", pagenum: "Add page numbers", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio to Word", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
+const TITLES = { scan: "Scan to PDF", remove: "Remove pages", extract: "Extract pages", organize: "Organize PDF", ocr: "OCR PDF", repair: "Repair PDF", crop: "Crop PDF", rotate: "Rotate PDF", pagenum: "Add page numbers", word: "PDF to Word", ppt: "PDF to PowerPoint", excel: "PDF to Excel", image: "PDF to Image", merge: "Merge PDF", split: "Split PDF", compress: "Compress PDF", sign: "Sign PDF", unlock: "Unlock PDF", protect: "Protect PDF", redact: "Redact PDF", compare: "Compare PDF", audio: "Audio File to Text File", speech: "Speech to Text", jpgpdf: "JPG to PDF", wordpdf: "Word to PDF", pptpdf: "PowerPoint to PDF", xlpdf: "Excel to PDF" };
 TITLES.watermark = "Add watermark";
 const SECURITY = ["unlock", "protect", "sign", "redact", "compare"];
 const CONVERT = ["word", "ppt", "excel", "image", "jpgpdf", "wordpdf", "pptpdf", "xlpdf"];
@@ -1332,7 +1334,7 @@ Object.keys(PH).forEach(k => {
   sec.innerHTML = '<div class="drop"><p class="hint" style="font-size:18px;margin:8px 0">' + PH[k][0] + ' is coming soon.</p></div>';
   document.querySelector(".stage").appendChild(sec);
 });
-const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge", "split", "compress", "remove", "extract", "organize", "scan", "repair", "ocr"];
+const MORE = ["audio", "rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge", "split", "compress", "remove", "extract", "organize", "scan", "repair", "ocr"];
 
 (function () {   // ---- Scan to PDF: photos in, one clean PDF out ----
   TEXT.scan = ["Scan to PDF", "Turn photos of paper documents into a clean PDF.", "Take a photo with your phone or choose pictures, put them in order and download one PDF."];
@@ -2088,7 +2090,7 @@ const MORE = ["rotate", "pagenum", "watermark", "crop", "edit", "forms", "merge"
     ["unlock", "secure", "Remove a PDF password you know.", "password decrypt"],
     ["ocr", "secure", "Make scanned PDFs searchable.", "scan text recognise"],
     ["repair", "secure", "Try to recover a damaged PDF.", "fix broken"],
-    ["audio", "voice", "Turn a recording into a Word file.", "transcribe mp3"],
+    ["audio", "voice", "Turn a recording into text (Word file).", "transcribe mp3"],
     ["speech", "voice", "Speak and see your words as text.", "mic dictate typing"],
     ["edit", "edit", "Change text and add shapes.", "", true],
     ["redact", "secure", "Black out private information.", "", true],
